@@ -15,7 +15,7 @@ import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { Avatar, LEAVE } from './components/personal'
-import { Confirm, Dialog, Empty, Loading, Notice, PageHead, ThemeToggle, toast, Toasts } from './components/ui'
+import { Confirm, Dialog, Empty, Loading, Notice, PageHead, ThemeToggle, toast, Toasts, Wordmark } from './components/ui'
 import { FIND, Finder } from './components/Finder'
 import { logOut, startCloud, supabase, syncNow, useCloud } from './lib/cloud'
 import { useItems } from './lib/hooks'
@@ -118,11 +118,11 @@ function Shell() {
     // Keyboard and screen reader users continue from the new page, unless it focused something itself.
     if (document.activeElement !== document.body && !main.current?.contains(document.activeElement)) main.current?.focus({ preventScroll: true })
   }, [pathname])
-  const own = name ? `${name}'s Nexus` : 'Nexus'
+  const own = name ? `${name}'s library` : ''
   useEffect(() => {
     const page = pathname === '/profile' ? 'Profile' : [...MAIN, ...MINE].find(([to]) => to !== '/' && pathname.startsWith(to))?.[1]
-    document.title = page ? `${page} | ${own}` : own
-  }, [pathname, own])
+    document.title = page ? `${page} | Next Watcher` : 'Next Watcher'
+  }, [pathname])
   if (pathname === '/login') return <><Login /><Toasts /></>
   if (cloud.recovering) return <Navigate to="/login" replace />
   // A new device starts at the login page. One that already holds a library never gets locked out of it.
@@ -154,7 +154,7 @@ function Shell() {
     <div className="shell">
       <button className="skip" onClick={() => main.current?.focus()}>Skip to content</button>
       <nav aria-label="Main">
-        <Link to="/" className="brand" title={own}><img src="./icon.svg" alt="" /> <span>{own}</span></Link>
+        <Link to="/" className="brand" title="Next Watcher"><img src="./icon.svg" alt="" /> <span><Wordmark />{own && <small>{own}</small>}</span></Link>
         <div className="links">{MAIN.map(l => link(l, l[3] ? '' : 'desktop'))}<hr />{MINE.map(l => link(l, 'desktop'))}</div>
         <section className="foot" aria-label="Your account">{foot}</section>
         <div className="tools"><button className="find" aria-label="Find or add a title" onClick={() => setFinding(true)}><Search size={20} /> <span>Find or add</span> <kbd aria-hidden="true">/</kbd></button>

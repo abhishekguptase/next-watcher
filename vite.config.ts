@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Nexus', short_name: 'Nexus', description: 'Everything you watch and read, in one library.',
+        name: 'Next Watcher', short_name: 'Next Watcher', description: 'Everything you watch and read, in one library.',
         theme_color: '#2457d6', background_color: '#2457d6', display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

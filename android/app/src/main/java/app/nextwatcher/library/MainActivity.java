@@ -1,4 +1,4 @@
-package app.nexus.library;
+package app.nextwatcher.library;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

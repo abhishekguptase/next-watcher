@@ -32,7 +32,7 @@ export const TypeFan = ({ links }: { links?: boolean }) => (
 )
 
 /** Ask the frame to start logging out. */
-export const LEAVE = 'nexus:leave'
+export const LEAVE = 'next-watcher:leave'
 
 const framed = (at: number) => ({ objectPosition: `${at}% ${at}%` })
 

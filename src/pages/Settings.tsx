@@ -10,7 +10,7 @@ import { exportBackup, importBackup } from '../lib/store'
 
 async function saveBackup() {
   const text = await exportBackup()
-  const file = new File([text], `nexus-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
+  const file = new File([text], `next-watcher-backup-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(file)
   a.download = file.name

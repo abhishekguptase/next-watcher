@@ -45,7 +45,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, serviceWorkers: 'block', storageState: start })
 const cloud = await fakeCloud(context)
 // AniList allows few requests a minute, so the setup and the groups share its answers: each question is asked live once a run.
-const folder = process.env.E2E_FOLDER ?? mkdtempSync(join(tmpdir(), 'nexus-e2e-'))
+const folder = process.env.E2E_FOLDER ?? mkdtempSync(join(tmpdir(), 'next-watcher-e2e-'))
 await context.route('https://graphql.anilist.co/**', async route => {
   const q = route.request()
   if (q.method() !== 'POST') return route.continue()
@@ -105,7 +105,7 @@ async function setup() {
     await page.getByRole('button', { name: 'Use without an account' }).click()
     await visible('What should this place call you?'); await shot('empty')
     await page.getByRole('textbox', { name: 'Your name' }).fill('Sam Rivera'); await page.getByRole('button', { name: 'Save name' }).click()
-    await visible("Sam's Nexus"); await visible('Welcome, Sam Rivera')
+    await visible("Sam's library"); await visible('Welcome, Sam Rivera')
   })
   await step('add a series, an anime, a manga and a manhwa', async () => {
     await add('severance', 'Severance', 'active', 'series')
@@ -244,7 +244,7 @@ async function tracking() {
   await step('library filters', async () => {
     assert.deepEqual((await page.locator('nav .links a:visible').allTextContents()).map(t => t.trim()), ['Home', 'Library', 'For you', 'Calendar', 'Collections', 'Favourites', 'Dashboard', 'History', 'Settings'])
     await page.locator('nav').getByRole('link', { name: 'Settings' }).click(); await page.getByRole('heading', { name: 'Settings', level: 1 }).waitFor()
-    await page.getByLabel('Your name').fill('Riya'); await page.getByRole('button', { name: 'Save name' }).click(); await visible("Riya's Nexus"); await shot('settings')
+    await page.getByLabel('Your name').fill('Riya'); await page.getByRole('button', { name: 'Save name' }).click(); await visible("Riya's library"); await shot('settings')
     await page.getByRole('link', { name: 'Style, colours and font' }).click(); await page.getByRole('heading', { name: 'Appearance' }).waitFor()
     const now = () => page.evaluate(() => { const { look, palette, font } = document.documentElement.dataset; return `${look} ${palette} ${font}` })
     assert.equal(await now(), 'classic cream instrument'); assert.ok(await page.getByRole('button', { name: 'Reset' }).isDisabled())
@@ -253,7 +253,7 @@ async function tracking() {
     await page.reload(); await page.getByLabel('Your colour').waitFor(); assert.equal(await now(), 'glass own nunito'); assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--a')), '150')
     await page.getByRole('button', { name: 'Reset' }).click(); assert.equal(await now(), 'classic cream instrument')
     await page.getByRole('button', { name: 'Undo' }).click(); assert.equal(await now(), 'glass own nunito'); await page.getByRole('button', { name: 'Reset' }).click(); await go('/settings')
-    await page.getByLabel('Your name').fill('Sam Rivera'); await page.getByRole('button', { name: 'Save name' }).click(); await visible("Sam's Nexus")
+    await page.getByLabel('Your name').fill('Sam Rivera'); await page.getByRole('button', { name: 'Save name' }).click(); await visible("Sam's library")
     await go('/library?rating=9'); await visible('1 title')
     await go('/library?status=completed'); await visible('1 title')
     await go('/library'); await visible('6 titles'); await shot('library')

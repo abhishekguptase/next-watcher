@@ -11,7 +11,7 @@ import { ManualDialog } from './ManualDialog'
 import { Chips, Dialog, href, Mark, metaLine, Notices, Poster, toast, toastError } from './ui'
 
 /** Pages send this to the frame to open quick find. */
-export const FIND = 'nexus:find'
+export const FIND = 'next-watcher:find'
 
 const inPlay = (i: Item) => i.status === 'active' || i.status === 'again'
 

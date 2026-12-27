@@ -2,7 +2,7 @@ import { AtSign, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, UserRound, type L
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AuthArt } from '../components/AuthArt'
-import { Notice, toast } from '../components/ui'
+import { Notice, toast, Wordmark } from '../components/ui'
 import { cleanUsername, explain, logIn, remember, returnTo, setCloud, signUp, supabase, useCloud, usernameFree, usernameProblem } from '../lib/cloud'
 import { useDebounced } from '../lib/hooks'
 import { passwordStrength, STRENGTH } from '../lib/password'
@@ -115,12 +115,12 @@ export function Login() {
     <main className="login" tabIndex={-1}>
       <AuthArt />
       <div className="login-form"><div className="login-box">
-        <div className="login-top"><div className="login-brand"><img src="./icon.svg" alt="" /> Nexus</div>
+        <div className="login-top"><div className="login-brand"><img src="./icon.svg" alt="" /> <Wordmark /></div>
           {supabase && mode !== 'recover' && <div className="login-tabs" role="tablist" aria-label="Log in or sign up">
             <button type="button" role="tab" aria-selected={mode !== 'up'} onClick={() => go('in')}>Log in</button>
             <button type="button" role="tab" aria-selected={mode === 'up'} onClick={() => go('up')}>Sign up</button></div>}</div>
         <header><h1>{supabase ? TITLE[mode] : 'Welcome'}</h1>
-          {message ? <Notice failed={message.failed}>{message.text}</Notice> : <p className="muted">{supabase ? ABOUT[mode] : "This copy of Nexus isn't connected to a cloud account, so your library stays on this device. The README explains how to connect it."}</p>}</header>
+          {message ? <Notice failed={message.failed}>{message.text}</Notice> : <p className="muted">{supabase ? ABOUT[mode] : "This copy of Next Watcher isn't connected to a cloud account, so your library stays on this device. The README explains how to connect it."}</p>}</header>
         {supabase && <form className="stack" onSubmit={submit} onInvalidCapture={invalid} key={mode}
           onInput={e => { const { name } = e.target as HTMLInputElement; if (errors[name]) setErrors({ ...errors, [name]: undefined }) }}>
           {mode === 'in' && <Entry label="Username or email" icon={UserRound} error={errors.who} name="who" placeholder="sam.reads or you@example.com" autoFocus={fine} autoComplete="username" autoCapitalize="none" spellCheck={false} />}
@@ -130,7 +130,7 @@ export function Login() {
           {mode === 'in' && <div className="login-keep"><label className="check"><input type="checkbox" name="remember" defaultChecked />Remember me</label>
             <button type="button" className="link" onClick={() => go('reset')}>Forgot your password?</button></div>}
           <div className="login-go">
-            {mode === 'in' && <span className="muted">New to Nexus? <button type="button" className="link" onClick={() => go('up')}>Sign up</button></span>}
+            {mode === 'in' && <span className="muted">New to Next Watcher? <button type="button" className="link" onClick={() => go('up')}>Sign up</button></span>}
             {mode === 'up' && <span className="muted">Have an account? <button type="button" className="link" onClick={() => go('in')}>Log in</button></span>}
             {mode === 'reset' && <button type="button" className="link" onClick={() => go('in')}>Back to log in</button>}
             <button className="primary" disabled={busy} aria-busy={busy}>{busy && <LoaderCircle className="turning" size={20} aria-hidden="true" />}

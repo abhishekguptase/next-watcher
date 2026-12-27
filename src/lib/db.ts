@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Collection, HistoryEvent, Item, Release } from './types'
 
+// The app's first name. Renaming the database, or any `nexus.` key, would leave existing libraries and settings behind.
 export const db = new Dexie('nexus') as Dexie & {
   items: EntityTable<Item, 'id'>
   collections: EntityTable<Collection, 'id'>

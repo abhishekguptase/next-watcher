@@ -1,4 +1,6 @@
-# Nexus
+<p align="center"><img src="public/icon.svg" width="88" alt=""></p>
+<h1 align="center">Next Watcher</h1>
+<p align="center">Everything you watch and read, in one library.</p>
 
 A personal library for everything you watch and read: movies, web series, TV, anime, manga and manhwa.
 One React codebase runs on the web (installable, works offline) and on Android through Capacitor.
@@ -48,7 +50,7 @@ npm run android:open
 ```
 
 Press Run in Android Studio. Repeat `android:sync` after changing the app or `.env`.
-The app ID is `app.nexus.library`; change it in `capacitor.config.ts` and `android/` before publishing.
+The app ID is `app.nextwatcher.library`; change it in `capacitor.config.ts` and `android/` before publishing.
 
 ## Hosting the web app
 
@@ -56,6 +58,8 @@ Upload `dist/` to any static host. Pages use `#/` addresses, so no redirect rule
 
 ## Good to know
 
+- The app was first called Nexus. Its storage on the device (`nexus`, `nexus.*`) keeps that name, because renaming it would hide
+  libraries people already have. Backups made under the old name still restore.
 - No service publishes manga or manhwa chapter schedules. Set a release day on a title to see it in the calendar.
 - AniList lists each anime season as its own title.
 - Moving progress backwards removes the matching history. Jumping ahead logs the whole jump today;

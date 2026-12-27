@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'app.nexus.library',
-  appName: 'Nexus',
+  appId: 'app.nextwatcher.library',
+  appName: 'Next Watcher',
   webDir: 'dist',
 }
 export default config

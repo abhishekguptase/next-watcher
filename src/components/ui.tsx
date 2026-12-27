@@ -10,6 +10,9 @@ import { learnTint, useTint } from '../lib/tint'
 
 // ---- Page furniture ----
 
+/** The app's name, dressed in the chosen font and palette. */
+export const Wordmark = () => <span className="wordmark">Next <span>Watcher</span></span>
+
 /** Every page opens with one of these: the title on the left, the page's actions on the right. */
 export function PageHead({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
   return (

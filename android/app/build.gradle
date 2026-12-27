@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.nexus.library"
+    namespace = "app.nextwatcher.library"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.nexus.library"
+        applicationId "app.nextwatcher.library"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
