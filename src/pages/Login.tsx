@@ -1,4 +1,4 @@
-import { AtSign, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, UserRound, type LucideIcon } from 'lucide-react'
+import { AtSign, Eye, EyeOff, LockKeyhole, Mail, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AuthArt } from '../components/AuthArt'
@@ -15,9 +15,10 @@ export const forgetGuest = () => localStorage.removeItem(GUEST)
 /** An input with a small picture of what goes in it. */
 const Field = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) => <span className="field"><Icon size={18} aria-hidden="true" />{children}</span>
 
-/** A labelled input. What is wrong with it goes beside the label, so the form keeps its height. */
+/** A labelled input. On the login page the label waits inside the field and moves up to its border once something is typed.
+    What is wrong with it goes beside the label, so the form keeps its height. */
 const Entry = ({ label, icon, error, ...input }: { label: string; icon: LucideIcon; error?: string; name: string } & ComponentProps<'input'>) => (
-  <div className="entry-line"><label>{label}<Field icon={icon}><input required aria-invalid={!!error || undefined} aria-describedby={error && `${input.name}-error`} {...input} /></Field></label>
+  <div className="entry-line"><label><span className="tag">{label}</span><Field icon={icon}><input required aria-invalid={!!error || undefined} aria-describedby={error && `${input.name}-error`} {...input} /></Field></label>
     {error && <span id={`${input.name}-error`} className="field-error say">{error}</span>}</div>
 )
 
@@ -35,7 +36,7 @@ export function UsernameField({ mine, initial = '', missing, error }: { mine?: s
   const bad = value && usernameProblem(name), checked = known?.name === name ? known.free : undefined
   const problem = (error?.name === name ? error.text : undefined) ?? (bad || (checked === false && name !== mine ? 'That username is taken.' : undefined)) ?? (value ? undefined : missing)
   return (
-    <div className="entry-line"><label>Username<Field icon={AtSign}><input name="username" placeholder="sam.reads" required value={value} onChange={e => setValue(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false}
+    <div className="entry-line"><label><span className="tag">Username</span><Field icon={AtSign}><input name="username" placeholder="Enter username" required value={value} onChange={e => setValue(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false}
       maxLength={21} aria-invalid={!!problem || undefined} aria-describedby="username-hint" /></Field></label>
       <span id="username-hint" className={problem ? 'field-error' : 'hint muted'} aria-live="polite">{problem
         ?? (name && name === mine ? 'This is your username' : checked ? `${name} is available` : '3 to 20 characters')}</span></div>
@@ -47,12 +48,12 @@ export function PasswordField({ fresh, label = 'Password', error }: { fresh?: bo
   const [level, setLevel] = useState<number>() // unknown until something is typed
   return (
     <div className="password entry-line">
-      <label>{label}<Field icon={LockKeyhole}><input name="password" placeholder={fresh ? 'At least 8 characters' : 'Your password'} type={visible ? 'text' : 'password'} required minLength={fresh ? 8 : undefined}
+      <label><span className="tag">{label}</span><Field icon={LockKeyhole}><input name="password" placeholder="Enter password" type={visible ? 'text' : 'password'} required minLength={fresh ? 8 : undefined}
         aria-invalid={!!error || undefined} aria-describedby="password-says" onChange={fresh ? e => setLevel(e.target.value ? passwordStrength(e.target.value) : undefined) : undefined} autoComplete={fresh ? 'new-password' : 'current-password'} /></Field></label>
       <button type="button" className="icon" aria-pressed={visible} aria-label="Show password" onClick={() => setVisible(!visible)}>
         {visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
       <span id="password-says" className={error ? 'field-error say' : 'strength say'} aria-live="polite" data-strength={level}>
-        {error ?? (level !== undefined && <><i aria-hidden="true" />{STRENGTH[level]}</>)}</span></div>
+        {error ?? (level === undefined ? fresh && 'At least 8 characters' : <><i aria-hidden="true" />{STRENGTH[level]}</>)}</span></div>
   )
 }
 
@@ -123,18 +124,16 @@ export function Login() {
           {message ? <Notice failed={message.failed}>{message.text}</Notice> : <p className="muted">{supabase ? ABOUT[mode] : "This copy of Next Watcher isn't connected to a cloud account, so your library stays on this device. The README explains how to connect it."}</p>}</header>
         {supabase && <form className="stack" onSubmit={submit} onInvalidCapture={invalid} key={mode}
           onInput={e => { const { name } = e.target as HTMLInputElement; if (errors[name]) setErrors({ ...errors, [name]: undefined }) }}>
-          {mode === 'in' && <Entry label="Username or email" icon={UserRound} error={errors.who} name="who" placeholder="sam.reads or you@example.com" autoFocus={fine} autoComplete="username" autoCapitalize="none" spellCheck={false} />}
-          {mode === 'up' && <div className="login-pair"><Entry label="Your name" icon={UserRound} error={errors.name} name="name" placeholder="Sam Rivera" autoFocus={fine} maxLength={60} autoComplete="name" /><UsernameField missing={errors.username} /></div>}
-          {(mode === 'up' || mode === 'reset') && <Entry label="Email" icon={Mail} error={errors.email} name="email" type="email" placeholder="you@example.com" autoFocus={fine && mode === 'reset'} autoComplete="email" />}
+          {mode === 'in' && <Entry label="Username or email" icon={UserRound} error={errors.who} name="who" placeholder="Enter username or email" autoFocus={fine} autoComplete="username" autoCapitalize="none" spellCheck={false} />}
+          {mode === 'up' && <div className="login-pair"><Entry label="Your name" icon={UserRound} error={errors.name} name="name" placeholder="Enter your name" autoFocus={fine} maxLength={60} autoComplete="name" /><UsernameField missing={errors.username} /></div>}
+          {(mode === 'up' || mode === 'reset') && <Entry label="Email" icon={Mail} error={errors.email} name="email" type="email" placeholder="Enter email" autoFocus={fine && mode === 'reset'} autoComplete="email" />}
           {mode !== 'reset' && <PasswordField fresh={mode !== 'in'} label={mode === 'recover' ? 'New password' : 'Password'} error={errors.password} />}
           {mode === 'in' && <div className="login-keep"><label className="check"><input type="checkbox" name="remember" defaultChecked />Remember me</label>
             <button type="button" className="link" onClick={() => go('reset')}>Forgot your password?</button></div>}
           <div className="login-go">
-            {mode === 'in' && <span className="muted">New to Next Watcher? <button type="button" className="link" onClick={() => go('up')}>Sign up</button></span>}
-            {mode === 'up' && <span className="muted">Have an account? <button type="button" className="link" onClick={() => go('in')}>Log in</button></span>}
-            {mode === 'reset' && <button type="button" className="link" onClick={() => go('in')}>Back to log in</button>}
-            <button className="primary" disabled={busy} aria-busy={busy}>{busy && <LoaderCircle className="turning" size={20} aria-hidden="true" />}
-              {{ in: busy ? 'Logging in' : 'Log in', up: busy ? 'Creating account' : 'Create account', reset: busy ? 'Sending link' : 'Send reset link', recover: busy ? 'Changing password' : 'Change password' }[mode]}</button></div>
+            <button className="primary" disabled={busy} aria-busy={busy}>
+              {{ in: busy ? 'Welcome back…' : 'Log in', up: busy ? 'Creating your account…' : 'Create account', reset: busy ? 'Sending link…' : 'Send reset link', recover: busy ? 'Changing password…' : 'Change password' }[mode]}</button>
+            {mode === 'reset' && <button type="button" className="link" onClick={() => go('in')}>Back to log in</button>}</div>
         </form>}
         {mode !== 'recover' && <div className="login-other">
           <button type="button" className="link" onClick={() => { localStorage.setItem(GUEST, '1'); nav('/') }}>Use without an account</button></div>}

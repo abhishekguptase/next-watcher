@@ -100,7 +100,7 @@ async function setup() {
     await page.getByLabel('Password', { exact: true }).fill('short'); await visible('Too short'); assert.equal(await page.getByText('Enter a password').count(), 0)
     await page.getByLabel('Password', { exact: true }).fill('correct horse battery'); await visible('Strong')
     await page.getByLabel('Your name').fill('Sam Rivera'); await page.getByLabel('Username').fill('sam.reads'); await visible('sam.reads is available'); await shot('signup-filled')
-    await page.locator('.login-go').getByRole('button', { name: 'Log in' }).click()
+    await page.getByRole('tab', { name: 'Log in' }).click()
     await page.getByRole('button', { name: 'Forgot your password?' }).click(); await visible('Reset your password'); await shot('reset'); await page.getByRole('button', { name: 'Back to log in' }).click()
     await page.getByRole('button', { name: 'Use without an account' }).click()
     await visible('What should this place call you?'); await shot('empty')

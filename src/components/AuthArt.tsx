@@ -20,7 +20,7 @@ const PALE = new Set<MediaType>(['movie', 'manhwa'])
 
 const ONE: Record<MediaType, string> = { movie: 'movie', series: 'web series', tv: 'TV show', anime: 'anime', manga: 'manga', manhwa: 'manhwa' }
 
-/** The panel beside the log in and sign up forms. It takes each kind of title in turn: its card rises, its name joins the line, and the blue shifts. */
+/** The backdrop of the log in and sign up page. It takes each kind of title in turn: its card rises, its name joins the line, and the blue shifts. */
 export function AuthArt() {
   const [on, setOn] = useState(0)
   useEffect(() => {

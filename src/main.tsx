@@ -1,6 +1,4 @@
 import '@fontsource-variable/instrument-sans/wdth.css'
-import '@fontsource/instrument-serif/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource-variable/nunito'
 import '@fontsource-variable/lora'
 import '@fontsource-variable/space-grotesk'

@@ -33,7 +33,7 @@
   --chart: oklch(.62 var(--ac) var(--a)); --read: oklch(.72 calc(.1 * var(--sc)) var(--s));
   --h0: var(--raised); --h1: oklch(.42 calc(var(--ac) * .6) var(--a)); --h2: oklch(.54 calc(var(--ac) * .9) var(--a)); --h3: oklch(.68 var(--ac) var(--a)); --h4: oklch(.85 calc(var(--ac) * .5) var(--a));
 }
-/* The panel beside the login form follows the palette too */
+/* The backdrop of the login page follows the palette too */
 html:not([data-palette=cream]) .login-art[data-on] { --sky: oklch(.52 var(--ac) var(--a)); --deep: oklch(.32 calc(var(--ac) * .8) var(--a)) }
 html:not([data-palette=cream]) .login-art:is([data-on=series], [data-on=anime], [data-on=manhwa]) { --sky: oklch(.45 var(--ac) calc(var(--a) + 22)); --deep: oklch(.25 calc(var(--ac) * .6) calc(var(--a) + 10)) }
 
@@ -46,8 +46,6 @@ html:not([data-palette=cream]) .login-art:is([data-on=series], [data-on=anime], 
 [data-font=literata] { --text: 'Literata Variable', Georgia, serif; --head-size: .42; --text-size: .47 }
 [data-font=mono] { --text: 'JetBrains Mono Variable', ui-monospace, monospace; --head-size: .4; --text-size: .45 }
 [data-font=system] { --text: system-ui, sans-serif; --head-size: .45 }
-html:not([data-font=instrument]) { --display: var(--head) }
-html:not([data-font=instrument]) :is(.login-art p, .login-box h1) { font-size-adjust: .4 }
 
 /* ---- Styles: the tokens ---- */
 :root, [data-look] {
@@ -142,10 +140,11 @@ input:not([type=checkbox], [type=radio], [type=range]), textarea { box-shadow: v
 button:is(.link, .link:hover, .card, .me-who, .theme-row, .fan-card):is(button, :active), .tabs button, .login-tabs button:nth-child(n), .me-menu > button, .password > button:nth-child(n), nav button.mobile, .toast button:nth-child(n), .agenda button.icon:not(.mark):not(:hover), .day { background-image: none; box-shadow: none }
 button.fan-card { box-shadow: var(--lift) }
 
-html:not([data-look=classic]) .login-box { border: var(--card-line); box-shadow: var(--card-shadow); background: var(--card-bg); backdrop-filter: var(--blur) }
+html:not([data-look=classic]) .login-box { border: var(--card-line); box-shadow: var(--card-shadow), 0 32px 64px -24px #0b173599; background: var(--card-bg); backdrop-filter: var(--blur) }
+/* Over the artwork, see-through cards need more of a ground for their text, and a pressed-out card has nothing to be pressed out of */
+:is([data-look=minimal], [data-look=glass], [data-look=liquid]) .login-box.login-box { background: color-mix(in srgb, var(--surface) 90%, transparent) }
+[data-look=neumorphism] .login-box.login-box { box-shadow: 0 32px 64px -24px #0b173599 }
 @media (max-width: 760px) {
-  html:not([data-look=classic]) .login-box { border: 0; box-shadow: none; background: none; backdrop-filter: none }
-  html:not([data-look=classic]) .login { background: none }
   /* Posters scroll under this bar, so it lets less through */
   :is([data-look=glass], [data-look=liquid]) nav { background: color-mix(in srgb, var(--sunk) 86%, transparent) }
   :root, [data-look] { --r-lg: calc(20px * var(--round)) }
