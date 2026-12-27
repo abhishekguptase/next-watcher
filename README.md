@@ -1,0 +1,62 @@
+# Nexus
+
+A personal library for everything you watch and read: movies, web series, TV, anime, manga and manhwa.
+One React codebase runs on the web (installable, works offline) and on Android through Capacitor.
+
+## Run it
+
+```
+npm install
+npm run dev
+```
+
+It works straight away, with your library stored on the device.
+
+| Command | What it does |
+|---|---|
+| `npm test` | Unit tests, including the sync rules and the database migration |
+| `npm run typecheck` | TypeScript |
+| `npm run build` | Web build in `dist/` |
+| `npm run build && npm run e2e` | Clicks through the app in Chrome, using the live TVmaze and AniList APIs |
+| `node scripts/icons.mjs` | Regenerates icons from `public/icon.svg` |
+
+## Movies
+
+Movie search uses [TMDB](https://www.themoviedb.org/settings/api), which needs a free key. Paste it into the
+app's Settings, or set `VITE_TMDB_KEY` in `.env`. Everything else uses TVmaze and AniList, which need no key.
+
+## Accounts and cloud sync
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In its SQL editor, run [0001_records.sql](supabase/migrations/0001_records.sql), then
+   [0002_profiles.sql](supabase/migrations/0002_profiles.sql). The second one adds profiles, usernames and logging in with a username.
+3. Copy `.env.example` to `.env`. Fill in the project URL and the publishable (anon) key, never the secret key.
+4. Under Authentication > URL configuration, set the site URL to where you host the web app.
+5. Rebuild. The app now opens on a login page; your profile is at the foot of the side menu, with Log out on the profile page (both under More on phones).
+
+Each account can only read its own rows (row-level security). A username on its own reveals nothing: the database gives
+the matching email only to someone who also has the password, and stops after ten wrong tries in 15 minutes. Devices work offline and sync when they
+reconnect. If two devices change the same title, the later edit wins, going by each device's clock.
+
+## Android
+
+Install [Android Studio](https://developer.android.com/studio), then:
+
+```
+npm run android:sync
+npm run android:open
+```
+
+Press Run in Android Studio. Repeat `android:sync` after changing the app or `.env`.
+The app ID is `app.nexus.library`; change it in `capacitor.config.ts` and `android/` before publishing.
+
+## Hosting the web app
+
+Upload `dist/` to any static host. Pages use `#/` addresses, so no redirect rules are needed.
+
+## Good to know
+
+- No service publishes manga or manhwa chapter schedules. Set a release day on a title to see it in the calendar.
+- AniList lists each anime season as its own title.
+- Moving progress backwards removes the matching history. Jumping ahead logs the whole jump today;
+  delete that entry in History to keep it out of this year's activity.

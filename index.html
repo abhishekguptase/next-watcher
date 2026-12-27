@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Everything you watch and read, in one library." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <title>Nexus</title>
+    <script>
+      // Dress the page before it is first drawn, so it never flashes the wrong look. lib/settings.ts takes over from here.
+      try {
+        var s = JSON.parse(localStorage.getItem('nexus.settings') || '{}'), d = document.documentElement
+        d.dataset.theme = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
+        d.dataset.look = s.look || 'classic'; d.dataset.palette = s.palette || 'cream'; d.dataset.font = s.font || 'instrument'
+        if (s.palette === 'own') d.style.setProperty('--a', s.hue)
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

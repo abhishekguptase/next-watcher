@@ -1,0 +1,193 @@
+/* The choices on the Appearance page. Each block only sets tokens, so the same attributes can dress the
+   whole app (on <html>) or one small sample. The original look needs no palette or font block of its own. */
+
+/* ---- Palettes ----
+   --a and --ac: the accent's hue and strength. --n and --nc: the greys' hue and strength. --s and --sc: the second colour. */
+[data-palette=sage] { --a: 155; --ac: .1; --n: 125; --nc: 1; --s: 80; --sc: 1 }
+[data-palette=rose] { --a: 5; --ac: .17; --n: 20; --nc: .8; --s: 245; --sc: .8 }
+[data-palette=lavender] { --a: 293; --ac: .18; --n: 300; --nc: .9; --s: 85; --sc: 1 }
+[data-palette=terracotta] { --a: 40; --ac: .13; --n: 70; --nc: 1.2; --s: 225; --sc: .8 }
+[data-palette=ocean] { --a: 215; --ac: .1; --n: 215; --nc: .9; --s: 45; --sc: 1 }
+[data-palette=graphite] { --a: 260; --ac: .015; --n: 260; --nc: .15; --s: 75; --sc: .7 }
+[data-palette=own] { --ac: .15; --n: var(--a); --nc: .8; --s: calc(var(--a) + 180); --sc: .7 }
+[data-palette]:where(:not([data-palette=cream])) {
+  --bg: oklch(.972 calc(.011 * var(--nc)) var(--n)); --sunk: oklch(.998 .001 var(--n)); --surface: var(--sunk);
+  --raised: oklch(.948 calc(.015 * var(--nc)) var(--n)); --track: oklch(.9 calc(.022 * var(--nc)) var(--n)); --line: oklch(.918 calc(.018 * var(--nc)) var(--n));
+  --btn: oklch(.935 calc(.02 * var(--nc)) var(--n));
+  --ink: oklch(.26 calc(var(--ac) * .3) var(--a)); --muted: oklch(.47 calc(var(--ac) * .18) var(--a)); --control: oklch(.6 calc(.02 * var(--nc)) var(--n));
+  --brand: oklch(.475 var(--ac) var(--a)); --accent: var(--brand); --on-accent: #fff; --press: oklch(.41 calc(var(--ac) * .9) var(--a)); --on: var(--accent); --on-on: var(--on-accent);
+  --mark: oklch(.93 calc(var(--ac) * .28) var(--a)); --on-mark: oklch(.36 calc(var(--ac) * .8) var(--a)); --link: var(--brand);
+  --memory: oklch(.93 calc(.04 * var(--sc)) var(--s)); --sand: oklch(.88 calc(.06 * var(--sc)) var(--s));
+  --chart: oklch(.52 var(--ac) var(--a)); --watch: var(--chart); --read: oklch(.68 calc(.12 * var(--sc)) var(--s));
+  --h0: oklch(.92 calc(.015 * var(--nc)) var(--n)); --h1: oklch(.83 calc(var(--ac) * .45) var(--a)); --h2: oklch(.7 calc(var(--ac) * .8) var(--a)); --h3: oklch(.56 var(--ac) var(--a)); --h4: oklch(.4 calc(var(--ac) * .85) var(--a));
+  --movie: oklch(.85 calc(var(--ac) * .4) var(--a)); --series: oklch(.92 calc(.04 * var(--sc)) var(--s)); --tv: oklch(.92 calc(var(--ac) * .2) var(--a));
+  --anime: oklch(.86 calc(.06 * var(--sc)) var(--s)); --manga: oklch(.78 calc(var(--ac) * .55) var(--a)); --manhwa: oklch(.95 calc(.03 * var(--sc)) var(--s)); --on-type: oklch(.26 calc(var(--ac) * .3) var(--a));
+  --warm-hue: var(--s); --warm-chroma: calc(.12 * var(--sc)); --cool-hue: var(--a); --cool-chroma: var(--ac); --night-hue: var(--a); --night-chroma: var(--ac);
+}
+[data-theme=dark][data-palette]:where(:not([data-palette=cream])) {
+  --bg: oklch(.195 calc(var(--ac) * .16) var(--a)); --sunk: oklch(.245 calc(var(--ac) * .18) var(--a)); --surface: oklch(.285 calc(var(--ac) * .2) var(--a));
+  --raised: oklch(.33 calc(var(--ac) * .22) var(--a)); --track: oklch(.38 calc(var(--ac) * .25) var(--a)); --line: oklch(.315 calc(var(--ac) * .2) var(--a)); --btn: var(--surface);
+  --ink: oklch(.955 .008 var(--s)); --muted: oklch(.78 calc(var(--ac) * .16) var(--a)); --control: oklch(.6 calc(var(--ac) * .25) var(--a));
+  --accent: oklch(.79 calc(var(--ac) * .75) var(--a)); --on-accent: oklch(.22 calc(var(--ac) * .4) var(--a)); --press: oklch(.87 calc(var(--ac) * .45) var(--a));
+  --mark: oklch(.37 calc(var(--ac) * .5) var(--a)); --on-mark: oklch(.92 calc(var(--ac) * .25) var(--a)); --link: var(--accent); --memory: var(--raised);
+  --chart: oklch(.62 var(--ac) var(--a)); --read: oklch(.72 calc(.1 * var(--sc)) var(--s));
+  --h0: var(--raised); --h1: oklch(.42 calc(var(--ac) * .6) var(--a)); --h2: oklch(.54 calc(var(--ac) * .9) var(--a)); --h3: oklch(.68 var(--ac) var(--a)); --h4: oklch(.85 calc(var(--ac) * .5) var(--a));
+}
+/* The panel beside the login form follows the palette too */
+html:not([data-palette=cream]) .login-art[data-on] { --sky: oklch(.52 var(--ac) var(--a)); --deep: oklch(.32 calc(var(--ac) * .8) var(--a)) }
+html:not([data-palette=cream]) .login-art:is([data-on=series], [data-on=anime], [data-on=manhwa]) { --sky: oklch(.45 var(--ac) calc(var(--a) + 22)); --deep: oklch(.25 calc(var(--ac) * .6) calc(var(--a) + 10)) }
+
+/* ---- Fonts ---- 
+   Only Instrument has a condensed width, so the others' headings are scaled down to take up the same room. */
+[data-font] { --text: 'Instrument Sans Variable', system-ui, sans-serif; --head: var(--text); --head-size: none; --text-size: none }
+[data-font=nunito] { --text: 'Nunito Variable', system-ui, sans-serif; --head-size: .43 }
+[data-font=grotesk] { --text: 'Space Grotesk Variable', system-ui, sans-serif; --head-size: .42; --text-size: .47 }
+[data-font=lora] { --head: 'Lora Variable', Georgia, serif; --head-size: .42 }
+[data-font=literata] { --text: 'Literata Variable', Georgia, serif; --head-size: .42; --text-size: .47 }
+[data-font=mono] { --text: 'JetBrains Mono Variable', ui-monospace, monospace; --head-size: .4; --text-size: .45 }
+[data-font=system] { --text: system-ui, sans-serif; --head-size: .45 }
+html:not([data-font=instrument]) { --display: var(--head) }
+html:not([data-font=instrument]) :is(.login-art p, .login-box h1) { font-size-adjust: .4 }
+
+/* ---- Styles: the tokens ---- */
+:root, [data-look] {
+  --page-bg: var(--bg); --bar-bg: var(--bg); --nav-bg: var(--sunk); --card-bg: var(--sunk); --pop-bg: var(--surface);
+  --card-line: 1px solid var(--line); --card-shadow: 0 0 #0000; --flood-shadow: 0 0 #0000; --blur: none; --bar-blur: none;
+  --btn-face: none; --btn-shadow: 0 0 #0000; --main-shadow: var(--btn-shadow); --in-shadow: var(--btn-shadow); --field-shadow: 0 0 #0000;
+  --poster-ring: inset 0 0 0 1px #17233c1a;
+  --round: 1; --r-sm: calc(6px * var(--round)); --r: calc(12px * var(--round)); --r-lg: calc(22px * var(--round)); --pill: 999px;
+}
+[data-look=minimal] { --page-bg: var(--surface); --bar-bg: var(--surface); --nav-bg: var(--surface); --card-bg: transparent; --round: .36; --pill: 8px }
+[data-theme=dark][data-look=minimal] { --page-bg: var(--bg); --bar-bg: var(--bg); --nav-bg: var(--bg) }
+
+[data-look=neumorphism] {
+  --clay: color-mix(in oklab, var(--raised), var(--track) 20%); --lo: color-mix(in oklab, var(--track), #17233c 24%); --hi: #fff;
+  --page-bg: var(--clay); --bar-bg: var(--clay); --nav-bg: var(--clay); --card-bg: var(--clay); --pop-bg: var(--clay); --btn: var(--clay);
+  --card-line: 1px solid transparent; --card-shadow: 8px 8px 20px -4px var(--lo), -8px -8px 18px -2px var(--hi); --flood-shadow: var(--card-shadow);
+  --btn-shadow: 4px 4px 9px -2px var(--lo), -4px -4px 9px -1px var(--hi); --main-shadow: 4px 4px 9px -2px var(--lo), -4px -4px 9px -1px var(--hi), inset 0 1px 1px #ffffff4d;
+  --in-shadow: inset 3px 3px 7px -2px var(--lo), inset -3px -3px 7px -2px var(--hi); --field-shadow: var(--in-shadow); --round: 1.15;
+}
+[data-theme=dark][data-look=neumorphism] { --clay: var(--sunk); --lo: #0009; --hi: color-mix(in oklab, var(--sunk), #fff 9%) }
+
+[data-look=glass] {
+  --page-bg: radial-gradient(60rem 44rem at 8% 0%, color-mix(in oklab, var(--movie), transparent 25%), transparent 70%), radial-gradient(52rem 40rem at 100% 18%, color-mix(in oklab, var(--anime), transparent 25%), transparent 70%), radial-gradient(60rem 46rem at 45% 110%, color-mix(in oklab, var(--manga), transparent 45%), transparent 70%), var(--bg);
+  --bar-bg: transparent; --nav-bg: color-mix(in srgb, var(--sunk) 60%, transparent); --card-bg: color-mix(in srgb, var(--sunk) 62%, transparent); --pop-bg: color-mix(in srgb, var(--surface) 88%, transparent);
+  --card-line: 1px solid #ffffffb3; --card-shadow: 0 12px 32px -16px #17233c40; --flood-shadow: inset 0 0 0 1px #ffffff80, 0 12px 32px -16px #17233c40; --blur: blur(18px) saturate(1.5); --bar-blur: blur(14px);
+}
+[data-theme=dark][data-look=glass] {
+  --page-bg: radial-gradient(60rem 44rem at 8% 0%, var(--h1), transparent 70%), radial-gradient(52rem 40rem at 100% 18%, color-mix(in oklab, var(--read), transparent 80%), transparent 70%), radial-gradient(60rem 46rem at 45% 110%, color-mix(in oklab, var(--h2), transparent 62%), transparent 70%), var(--bg);
+  --card-line: 1px solid #ffffff24; --card-shadow: 0 12px 32px -12px #0008; --flood-shadow: inset 0 0 0 1px #ffffff24, 0 12px 32px -12px #0008;
+}
+[data-look=liquid] {
+  --page-bg: radial-gradient(44rem 38rem at 12% 8%, color-mix(in oklab, var(--manga), transparent 42%), transparent 75%), radial-gradient(40rem 36rem at 92% 12%, color-mix(in oklab, var(--anime), transparent 25%), transparent 75%), radial-gradient(46rem 40rem at 78% 92%, color-mix(in oklab, var(--manga), transparent 45%), transparent 75%), radial-gradient(36rem 32rem at 22% 96%, var(--series), transparent 72%), var(--bg);
+  --bar-bg: transparent; --nav-bg: color-mix(in srgb, var(--sunk) 38%, transparent); --card-bg: linear-gradient(160deg, color-mix(in srgb, var(--sunk) 66%, transparent), color-mix(in srgb, var(--sunk) 40%, transparent)); --pop-bg: color-mix(in srgb, var(--surface) 84%, transparent);
+  --shine: inset 0 1px 1px #fff, inset 1px 0 1px #ffffffa6, inset 0 -1px 1px #ffffff80, inset 0 -10px 18px -12px #ffffffd9;
+  --card-line: 1px solid #ffffff59; --card-shadow: var(--shine), 0 18px 40px -20px #17233c59; --flood-shadow: var(--card-shadow); --blur: blur(9px) saturate(1.35); --bar-blur: blur(14px);
+  --btn-face: linear-gradient(#ffffff8c, #ffffff14 48%, #ffffff00 52%, #ffffff40); --btn-shadow: inset 0 1px 1px #ffffffe6, inset 0 -1px 1px #ffffff66, 0 4px 12px -6px #17233c59; --main-shadow: inset 0 1px 1px #ffffff99, inset 0 -6px 10px -6px #ffffff66, 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  --in-shadow: inset 0 2px 6px #17233c4d; --field-shadow: inset 0 1px 4px #17233c2e; --round: 1.4;
+}
+[data-theme=dark][data-look=liquid] {
+  --page-bg: radial-gradient(38rem 34rem at 12% 8%, color-mix(in oklab, var(--h1), transparent 8%), transparent 72%), radial-gradient(34rem 32rem at 92% 12%, color-mix(in oklab, var(--read), transparent 78%), transparent 72%), radial-gradient(40rem 36rem at 78% 92%, color-mix(in oklab, var(--h1), transparent 15%), transparent 72%), var(--bg);
+  --card-bg: linear-gradient(160deg, color-mix(in srgb, var(--sunk) 78%, transparent), color-mix(in srgb, var(--sunk) 60%, transparent)); --nav-bg: color-mix(in srgb, var(--sunk) 62%, transparent);
+  --shine: inset 0 1px 1px #ffffff59, inset 1px 0 1px #ffffff26, inset 0 -10px 18px -12px #ffffff26; --card-line: 1px solid #ffffff1f; --card-shadow: var(--shine), 0 18px 40px -16px #000a; --blur: blur(9px) saturate(1.6);
+  --btn-face: linear-gradient(#ffffff2b, #ffffff08 48%, #ffffff00 52%, #ffffff14); --btn-shadow: inset 0 1px 1px #ffffff4d, 0 4px 12px -6px #000a;
+}
+[data-look=brutalism] {
+  --round: 0; --pill: 0px; --line: var(--ink); --control: var(--ink); --card-line: 2px solid var(--ink); --card-shadow: 5px 5px 0 var(--ink); --flood-shadow: inset 0 0 0 2px var(--ink), 5px 5px 0 var(--ink);
+  --btn-shadow: inset 0 0 0 2px var(--ink), 3px 3px 0 var(--ink); --in-shadow: inset 0 0 0 2px var(--ink); --page-bg: var(--mark); --bar-bg: var(--mark); --nav-bg: var(--sand); --poster-ring: inset 0 0 0 2px var(--on-type); --lift: 5px 5px 0 var(--ink);
+}
+[data-theme=dark][data-look=brutalism] { --page-bg: var(--bg); --bar-bg: var(--bg); --nav-bg: var(--sunk); --poster-ring: inset 0 0 0 2px var(--ink) }
+[data-look=skeuomorphism] {
+  --weave: repeating-linear-gradient(0deg, #17233c0a 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #17233c0a 0 1px, transparent 1px 3px);
+  --page-bg: var(--weave), var(--raised); --bar-bg: var(--weave), var(--raised); --nav-bg: linear-gradient(90deg, #ffffff40, #ffffff00 12% 92%, #17233c1f), var(--weave), var(--sand); --card-bg: linear-gradient(#fff, #fff0 5rem), var(--bg);
+  --card-line: 1px solid color-mix(in oklab, var(--track), #17233c 14%); --card-shadow: inset 0 1px 0 #fff, 0 1px 1px #17233c40, 0 5px 0 -2px var(--surface), 0 6px 1px -2px #17233c4d, 0 14px 20px -10px #17233c59; --flood-shadow: inset 0 1px 0 #ffffffb3, inset 0 0 40px #17233c1a, 0 2px 3px #17233c59, 0 12px 20px -10px #17233c73;
+  --btn-face: linear-gradient(#ffffffd9, #ffffff40 48%, #17233c0a 52%, #17233c1f); --btn-shadow: inset 0 1px 0 #ffffffe6, 0 0 0 1px #17233c47, 0 2px 3px #17233c4d; --main-shadow: inset 0 1px 0 #ffffff80, 0 0 0 1px #17233c80, 0 2px 4px #17233c66;
+  --in-shadow: inset 0 2px 6px #17233c80, 0 0 0 1px #17233c47; --field-shadow: inset 0 2px 5px #17233c40, 0 1px 0 #fff; --round: .6; --pill: 12px;
+}
+[data-theme=dark][data-look=skeuomorphism] {
+  --weave: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #0003 0 1px, transparent 1px 3px);
+  --page-bg: var(--weave), var(--bg); --bar-bg: var(--weave), var(--bg); --nav-bg: linear-gradient(90deg, #ffffff12, #ffffff00 12% 92%, #0004), var(--weave), var(--surface); --card-bg: linear-gradient(#ffffff0f, #fff0 5rem), var(--sunk); --card-line: 1px solid #0008;
+  --card-shadow: inset 0 1px 0 #ffffff24, 0 5px 0 -2px var(--surface), 0 6px 1px -2px #000, 0 14px 20px -10px #000; --flood-shadow: inset 0 1px 0 #ffffff33, 0 2px 3px #0009, 0 12px 20px -10px #000;
+  --btn-face: linear-gradient(#ffffff2e, #ffffff0d 48%, #0000 52%, #0003); --btn-shadow: inset 0 1px 0 #ffffff33, 0 0 0 1px #0009, 0 2px 3px #0009; --in-shadow: inset 0 2px 6px #000a, 0 0 0 1px #0009; --field-shadow: inset 0 2px 5px #0008, 0 1px 0 #ffffff1a;
+}
+[data-look=clay] {
+  --page-bg: var(--mark); --bar-bg: var(--mark); --round: 1.6; --card-line: 0 solid transparent; --card-shadow: 0 16px 28px -16px color-mix(in oklab, var(--accent), transparent 45%), inset 0 -8px 14px -6px color-mix(in oklab, var(--mark), var(--accent) 22%), inset 0 6px 10px #fff; --flood-shadow: 0 16px 28px -16px color-mix(in oklab, var(--accent), transparent 45%), inset 0 -8px 16px -4px #17233c26, inset 0 6px 12px #ffffffb3;
+  --btn-shadow: 0 6px 12px -6px color-mix(in oklab, var(--accent), transparent 50%), inset 0 -4px 7px -2px #17233c24, inset 0 3px 5px #ffffffd9; --main-shadow: 0 8px 14px -6px color-mix(in oklab, var(--accent), transparent 35%), inset 0 -5px 8px -2px #0000004d, inset 0 4px 6px #ffffff66; --in-shadow: inset 0 4px 8px #17233c59; --field-shadow: inset 0 3px 6px #17233c26;
+}
+[data-theme=dark][data-look=clay] {
+  --page-bg: var(--bg); --bar-bg: var(--bg); --card-shadow: 0 16px 28px -14px #000c, inset 0 -8px 14px -6px #0007, inset 0 5px 9px -2px #ffffff1f; --flood-shadow: var(--card-shadow);
+  --btn-shadow: 0 6px 12px -6px #000a, inset 0 -4px 7px -2px #0006, inset 0 3px 5px #ffffff26; --field-shadow: inset 0 3px 6px #0007;
+}
+
+/* ---- Styles: where the tokens land ---- */
+html { background: var(--page-bg); background-attachment: fixed }
+body { background: none }
+.tools { background: var(--bar-bg); backdrop-filter: var(--bar-blur) }
+nav { background: var(--nav-bg) }
+/* On a layer of its own: a blurred <nav> would capture the search bar, which is fixed to the window */
+nav::before { content: ''; position: absolute; inset: 0; z-index: -1; backdrop-filter: var(--blur) }
+.panel, .chart, .empty, .me-card, .filter-panel, .collection, .welcome { background: var(--card-bg); border: var(--card-line); box-shadow: var(--card-shadow); backdrop-filter: var(--blur) }
+.welcome .empty { box-shadow: none; background: none; backdrop-filter: none }
+.flood { box-shadow: var(--flood-shadow) }
+dialog, .me-menu { backdrop-filter: var(--blur) }
+dialog:not(.flood), .me-menu { background: var(--pop-bg) }
+html:not([data-look=classic]) dialog { box-shadow: var(--lift) }
+.poster::after { box-shadow: var(--poster-ring) }
+button, .button, select { box-shadow: var(--btn-shadow) }
+button, .button { background-image: var(--btn-face) }
+:is(button, .button).primary { background-image: var(--btn-face); box-shadow: var(--main-shadow) }
+:is(button, .button):active:not(:disabled), button[aria-pressed=true] { box-shadow: var(--in-shadow) }
+input:not([type=checkbox], [type=radio], [type=range]), textarea { box-shadow: var(--field-shadow) }
+/* Buttons that are words, rows or pictures stay flat */
+button:is(.link, .link:hover, .card, .me-who, .theme-row, .fan-card):is(button, :active), .tabs button, .login-tabs button:nth-child(n), .me-menu > button, .password > button:nth-child(n), nav button.mobile, .toast button:nth-child(n), .agenda button.icon:not(.mark):not(:hover), .day { background-image: none; box-shadow: none }
+button.fan-card { box-shadow: var(--lift) }
+
+html:not([data-look=classic]) .login-box { border: var(--card-line); box-shadow: var(--card-shadow); background: var(--card-bg); backdrop-filter: var(--blur) }
+@media (max-width: 760px) {
+  html:not([data-look=classic]) .login-box { border: 0; box-shadow: none; background: none; backdrop-filter: none }
+  html:not([data-look=classic]) .login { background: none }
+  /* Posters scroll under this bar, so it lets less through */
+  :is([data-look=glass], [data-look=liquid]) nav { background: color-mix(in srgb, var(--sunk) 86%, transparent) }
+  :root, [data-look] { --r-lg: calc(20px * var(--round)) }
+}
+[data-look=minimal] :is(h1, h2, .big) { font-weight: 550 }
+:is([data-look=glass], [data-look=liquid]) :is(.panel, .chart, .collection, .empty) { --raised: color-mix(in srgb, var(--surface) 70%, transparent); --btn: color-mix(in srgb, var(--surface) 75%, transparent) }
+:is([data-look=glass], [data-look=liquid]) .flood:not(dialog) { background: linear-gradient(150deg, color-mix(in srgb, var(--tint) 72%, transparent), color-mix(in srgb, var(--tint) 44%, transparent)); backdrop-filter: var(--blur) }
+/* Quiet text gets darker where it sits straight on colour */
+:is([data-look=glass], [data-look=liquid]) body { --muted: color-mix(in oklab, var(--ink) 84%, var(--bg)); --link: color-mix(in oklab, var(--accent) 78%, var(--ink)) }
+:is([data-look=brutalism], [data-look=skeuomorphism]) nav { --muted: var(--ink) }
+[data-look=brutalism] :is(h1, h2) { font-weight: 700 }
+[data-look=brutalism] :is(button, .button):active:not(:disabled, .link, .card) { scale: none; translate: 2px 2px }
+[data-look=brutalism] :is(.meter, .meter i, .month .day, .bar, .week i, .knob, .knob::after, .avatar, .addable > .icon, .done, .loved > .heart, .toast) { border-radius: 0 }
+[data-look=brutalism] .links a[aria-current] { box-shadow: inset 0 0 0 2px var(--ink) }
+[data-look=skeuomorphism] nav { box-shadow: 2px 0 8px #17233c40 }
+/* Stitching along the menu's edge */
+[data-look=skeuomorphism] nav::after { content: ''; position: absolute; inset: 6px; border: 1.5px dashed color-mix(in oklab, var(--ink), transparent 65%); border-radius: 10px; pointer-events: none }
+[data-look=skeuomorphism] :is(h1, h2) { text-shadow: 0 1px 0 #fff9 }
+[data-theme=dark][data-look=skeuomorphism] :is(h1, h2) { text-shadow: 0 -1px 0 #000 }
+[data-look=liquid] body::before { content: ''; position: fixed; inset: -12%; z-index: -1; background: var(--page-bg); animation: float 26s ease-in-out infinite alternate }
+@keyframes float { to { translate: 5% 4%; rotate: 6deg; scale: 1.08 } }
+
+/* ---- The Appearance page ---- */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) }
+.tiles.palettes { grid-template-columns: repeat(8, minmax(0, 1fr)) } .tiles.fonts { grid-template-columns: repeat(7, minmax(0, 1fr)) }
+.tile { position: relative; display: grid; align-content: start; gap: var(--s2); padding: .375rem .375rem .625rem; border-radius: calc(18px * var(--round)); cursor: pointer; transition: background-color .15s }
+.tile:hover { background: var(--raised) }
+.tile:has(:checked) { background: var(--mark); color: var(--on-mark); --muted: var(--on-mark); outline: 2px solid var(--on); outline-offset: -1px }
+.tile:has(:focus-visible) { outline: 3px solid var(--link); outline-offset: 2px }
+.tile > input:not([type=checkbox]) { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer }
+.tile-name { display: grid; padding-inline: .375rem; line-height: 1.35 }
+.tile-name strong { font-weight: 600 } .tile-name small { font-size: .8125rem; font-weight: 400; color: var(--muted) }
+.sample { display: grid; place-items: center; height: 8.5rem; border-radius: calc(12px * var(--round)); background: var(--page-bg); overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) }
+.sample > span { display: grid; gap: 7px; width: 66%; padding: 14px; border: var(--card-line); border-radius: calc(14px * var(--round)); background: var(--card-bg); box-shadow: var(--card-shadow); backdrop-filter: var(--blur) }
+.sample i { height: 7px; border-radius: calc(4px * var(--round)); background: var(--ink); width: 70% } .sample i + i { background: var(--muted); opacity: .5; width: 90% }
+.sample b { justify-self: start; width: 52px; height: 22px; margin-top: 4px; border-radius: min(var(--pill), 11px); background: var(--btn-face), var(--accent); box-shadow: var(--main-shadow) }
+.swatch { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1.6fr 1fr; height: 5rem; border-radius: calc(12px * var(--round)); overflow: hidden; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) }
+.swatch i:nth-child(1) { grid-column: 1 / -1; background: var(--accent) } .swatch i:nth-child(2) { background: var(--bg) } .swatch i:nth-child(3) { background: var(--mark) } .swatch i:nth-child(4) { background: var(--sand) }
+.letters { display: grid; place-items: center; height: 5rem; border-radius: calc(12px * var(--round)); background: var(--raised); color: var(--ink); font: 600 2.25rem/1 var(--head) }
+.hue { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s4) }
+.hue > input:not([type=checkbox]) { margin: 0; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 10px; appearance: none; background: linear-gradient(90deg in oklch longer hue, oklch(.6 .15 0), oklch(.6 .15 360)); cursor: pointer }
+.hue > input::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; border-radius: 50%; border: 4px solid #fff; background: var(--brand); box-shadow: 0 1px 5px #0006 }
+.hue > input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 4px solid #fff; background: var(--brand); box-shadow: 0 1px 5px #0006 }
+@container (max-width: 1000px) { .tiles.palettes, .tiles.fonts { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+@container (max-width: 640px) { .tiles, .tiles.palettes, .tiles.fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) } .sample { height: 7rem } }
