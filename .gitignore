@@ -6,12 +6,13 @@ coverage
 *.tsbuildinfo
 .vercel
 
-# The phone app: its Android and iPhone projects are generated, and the APK goes in a GitHub Release
+# The phone app: its Android and iPhone projects are generated, and the only APK kept is the one the website hands out
 mobile/.expo
 mobile/android
 mobile/ios
 mobile/build
 *.apk
+!public/next-watcher.apk
 *.aab
 
 # Private: keys, and what signs the app

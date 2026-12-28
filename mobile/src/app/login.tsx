@@ -1,22 +1,24 @@
 import { Image } from 'expo-image'
+import { StatusBar } from 'expo-status-bar'
 import { Mail, UserRound, X } from '@/ui/icons'
 import { useEffect, useState } from 'react'
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native'
+import { KeyboardAvoidingView, Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { cleanUsername, explain, logIn, returnTo, setCloud, signUp, supabase, useCloud, usernameFree, usernameProblem } from '@lib/cloud'
 import { getProfile, saveProfile } from '@lib/profile'
 import { saveSettings } from '@lib/settings'
-import { useColors } from '@/theme'
+import { useColors, useSkin } from '@/theme'
+import { Deck } from '@/ui/art'
 import { PasswordField, UsernameField } from '@/ui/auth'
 import { Btn, Field, IconBtn, Link, Notice, T } from '@/ui/base'
 import { toast } from '@/ui/host'
+import { Change, Rise } from '@/ui/motion'
 
-const TITLE = { in: 'Welcome back', up: 'Create your account', reset: 'Reset your password', recover: 'Choose a new password' }
-const ABOUT = { in: 'Log in to pick up where you left off.', up: 'Your library, safe on every device.', reset: "Tell us your email and we'll send you a link.", recover: 'Then you can carry on where you were.' }
+const TITLE = { in: '', up: '', reset: 'Reset your password', recover: 'Choose a new password' }
 
 /** `onClose` when it was opened from inside the app, by someone already using it without an account. */
 export function Auth({ onClose }: { onClose?: () => void }) {
-  const cloud = useCloud(), c = useColors(), { top, bottom } = useSafeAreaInsets()
+  const cloud = useCloud(), c = useColors(), skin = useSkin(), { top, bottom } = useSafeAreaInsets(), { width } = useWindowDimensions(), [room, setRoom] = useState(0), card = Math.min(width * .24, (room - top) / 1.75)
   const [chosen, setMode] = useState<'in' | 'up' | 'reset'>('in'), mode = cloud.recovering ? 'recover' : chosen
   const [f, setF] = useState({ who: '', name: '', username: '', email: '', password: '' }), [errors, setErrors] = useState<Partial<typeof f>>({}), [message, setMessage] = useState<{ text: string; failed?: boolean }>(), [busy, setBusy] = useState(false)
   useEffect(() => { if (cloud.session && !cloud.recovering) onClose?.() }, [cloud.session, cloud.recovering])
@@ -54,13 +56,17 @@ export function Auth({ onClose }: { onClose?: () => void }) {
   }
   const label = { in: busy ? 'Welcome back…' : 'Log in', up: busy ? 'Creating your account…' : 'Create account', reset: busy ? 'Sending link…' : 'Send reset link', recover: busy ? 'Changing password…' : 'Change password' }[mode]
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: top + 24, paddingBottom: bottom + 20, gap: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Image source={require('../../assets/icon.png')} style={{ width: 44, height: 44, borderRadius: 11 }} /><T as="big" style={{ flex: 1 }}>Next Watcher</T>{onClose && <IconBtn icon={X} label="Close" onPress={onClose} />}</View>
-        {supabase && mode !== 'recover' && <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.btn, borderRadius: 16, padding: 4 }}>{([['in', 'Log in'], ['up', 'Sign up']] as const).map(([m, l]) => { const on = (mode === 'up') === (m === 'up')
-          return <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(m)} style={{ flex: 1, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.surface : 'transparent' }}><T as="label" weight={600} tone={on ? 'ink' : 'muted'}>{l}</T></Pressable> })}</View>}
-        <View style={{ gap: 6 }}><T as="title">{supabase ? TITLE[mode] : 'Welcome'}</T>{message ? <Notice {...message} /> : <T tone="muted">{supabase ? ABOUT[mode] : "This copy of Next Watcher isn't connected to a cloud account, so your library stays on this phone."}</T>}</View>
-        {supabase && <View style={{ gap: 14 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.surface }}><StatusBar style="light" />
+      <ScrollView keyboardShouldPersistTaps="handled" bounces={false} contentContainerStyle={{ flexGrow: 1, backgroundImage: 'linear-gradient(165deg, #3c6df0, #16337f)' }}>
+        <View onLayout={e => setRoom(e.nativeEvent.layout.height)} style={{ flex: 1, minHeight: top + 70 }}>
+          {onClose && <View style={{ position: 'absolute', zIndex: 1, right: 14, top: top + 8 }}><IconBtn icon={X} label="Close" filled="surface" onPress={onClose} /></View>}
+          {card > 44 && <View style={{ position: 'absolute', left: 0, right: 0, bottom: -18, alignItems: 'center' }}><Deck width={card} /></View>}</View>
+        <Rise style={{ backgroundColor: c.surface, borderTopLeftRadius: skin.r(34), borderTopRightRadius: skin.r(34), paddingHorizontal: 24, paddingTop: 26, paddingBottom: bottom + 22, gap: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Image source={require('../../assets/icon.png')} style={{ width: 42, height: 42, borderRadius: skin.r(12) }} /><T as="big">Next <T as="big" tone="accent">Watcher</T></T></View>
+        {supabase && mode !== 'recover' && <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: c.btn, borderRadius: skin.pill(50), padding: 4 }}>{([['in', 'Log in'], ['up', 'Sign up']] as const).map(([m, l]) => { const on = (mode === 'up') === (m === 'up')
+          return <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => go(m)} style={{ flex: 1, height: 42, borderRadius: skin.pill(42), alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.surface : 'transparent' }}><T as="label" weight={600} tone={on ? 'ink' : 'muted'}>{l}</T></Pressable> })}</View>}
+        {(mode === 'reset' || mode === 'recover' || !supabase) && <T as="big">{supabase ? TITLE[mode] : 'Welcome'}</T>}{message && <Notice {...message} />}
+        {supabase && <Change id={mode}><View style={{ gap: 14 }}>
           {mode === 'in' && <Field label="Username or email" icon={UserRound} value={f.who} onChangeText={set('who')} error={errors.who} autoCapitalize="none" autoCorrect={false} autoComplete="username" />}
           {mode === 'up' && <><Field label="Your name" icon={UserRound} value={f.name} onChangeText={set('name')} error={errors.name} maxLength={60} autoComplete="name" /><UsernameField value={f.username} onChange={set('username')} error={errors.username} /></>}
           {(mode === 'up' || mode === 'reset') && <Field label="Email" icon={Mail} value={f.email} onChangeText={set('email')} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />}
@@ -68,8 +74,9 @@ export function Auth({ onClose }: { onClose?: () => void }) {
           {mode === 'in' && <View style={{ alignItems: 'flex-end' }}><Link label="Forgot your password?" onPress={() => go('reset')} /></View>}
           <Btn primary wide label={label} disabled={busy} onPress={() => void submit()} style={{ marginTop: 6 }} />
           {mode === 'reset' && <View style={{ alignItems: 'center' }}><Link label="Back to log in" onPress={() => go('in')} /></View>}
-        </View>}
+        </View></Change>}
         {mode !== 'recover' && !onClose && <View style={{ alignItems: 'center', paddingTop: 4 }}><Link label="Use without an account" onPress={() => saveSettings({ guest: true })} /></View>}
+        </Rise>
       </ScrollView>
     </KeyboardAvoidingView>
   )

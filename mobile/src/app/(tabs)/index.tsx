@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
-import { Check, Search, Shuffle } from '@/ui/icons'
 import { useRef, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native'
+import { RefreshControl, useWindowDimensions, View } from 'react-native'
+import Animated, { interpolate, interpolateColor, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated'
 import { syncNow, useCloud } from '@lib/cloud'
 import { useEvents, useItems, useReleases } from '@lib/hooks'
 import { dayKey, duration, shortDay, soonLabel, TYPE_PLURAL } from '@lib/labels'
@@ -9,76 +9,73 @@ import { saveProfile, useProfile } from '@lib/profile'
 import { canAdvance } from '@lib/progress'
 import { useRecommendations } from '@lib/recommend'
 import { refreshReleases } from '@lib/releases'
-import { dashboard, finishedIn, memory, streaks } from '@lib/stats'
+import { dashboard } from '@lib/stats'
 import { itemId } from '@lib/store'
 import { MEDIA_TYPES, type HistoryEvent, type Item, type Release } from '@lib/types'
 import { openLibrary } from '@/browse'
-import { useColors } from '@/theme'
-import { Btn, Empty, Field, IconBtn, Link, Loading, Meter, Page, Panel, T, useParts } from '@/ui/base'
+import { useColors, useSkin } from '@/theme'
+import { Btn, Empty, Field, IconBtn, Loading, Meter, Page, Panel, T, useParts } from '@/ui/base'
 import { hours } from '@/ui/charts'
-import { Goal, openPicker } from '@/ui/personal'
-import { Flood, nextUp, openTitle, Poster, Shelf, SuggestionCard, TitleCard, titleActions, TitleRow, useAdder } from '@/ui/titles'
+import { Check, Search } from '@/ui/icons'
+import { Change, Rise, Tap } from '@/ui/motion'
+import { Flood, nextUp, openTitle, Poster, Shelf, SuggestionCard, TitleCard, titleActions, useAdder } from '@/ui/titles'
 
+const GAP = 14
+/** One card of the stage. It settles into full size as it reaches the middle, and its poster drifts a little behind it. */
+function Act({ item, n, x, width, soon }: { item: Item; n: number; x: SharedValue<number>; width: number; soon?: string }) {
+  const up = nextUp(item), step = width + GAP
+  const card = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(Math.abs(x.value / step - n), [0, 1], [1, .93], 'clamp') }] }))
+  const poster = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(x.value / step - n, [-1, 0, 1], [28, 0, -28], 'clamp') }] }))
+  return (
+    <Animated.View style={[{ width }, card]}><Flood meta={item} style={{ flexDirection: 'row', gap: 20 }}>
+      <Animated.View style={poster}><Tap accessibilityRole="link" accessibilityLabel={`${item.title}, details`} onPress={() => openTitle(item.id)} onLongPress={() => titleActions(item)}><Poster meta={item} width={Math.min(136, width * .38)} radius={18} /></Tap></Animated.View>
+      <View style={{ flex: 1, justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ gap: 6 }}><T as="big" numberOfLines={3}>{item.title}</T><Change id={item.progress}><T weight={500} numberOfLines={2}>{up.more ? up.next : soon ?? 'Caught up'}</T></Change></View>
+        <View style={{ gap: 16 }}>{up.part !== undefined && <Meter part={up.part} on="surface" height={6} />}
+          {up.more ? <Btn small primary icon={Check} label={up.verb === 'read' ? 'Read' : 'Watched'} hint={up.label} onPress={up.mark} /> : <Btn small label="Open" onPress={() => openTitle(item.id)} />}</View>
+      </View></Flood></Animated.View>
+  )
+}
+function Dot({ n, x, step }: { n: number; x: SharedValue<number>; step: number }) {
+  const c = useColors(), skin = useSkin(), near = (v: number) => { 'worklet'; return Math.max(0, 1 - Math.abs(v / step - n)) }
+  const style = useAnimatedStyle(() => ({ width: 6 + near(x.value) * 16, backgroundColor: interpolateColor(near(x.value), [0, 1], [c.track, c.accent]) }))
+  return <Animated.View style={[{ height: 6, borderRadius: skin.r(3) }, style]} />
+}
 /** What you're in the middle of: swipe between titles, mark the one in front. */
 function Stage({ items, soon }: { items: Item[]; soon: (i: Item) => string | undefined }) {
-  const c = useColors(), { width } = useWindowDimensions(), [at, setAt] = useState(0), card = width - 40, step = card + 12
+  const { width: screen } = useWindowDimensions(), width = screen - 40, x = useSharedValue(0), onScroll = useAnimatedScrollHandler(e => { x.value = e.contentOffset.x })
   return (
-    <View style={{ gap: 10 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={step} decelerationRate="fast" disableIntervalMomentum style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
-        scrollEventThrottle={32} onScroll={e => setAt(Math.round(e.nativeEvent.contentOffset.x / step))}>
-        {items.map(item => {
-          const n = nextUp(item)
-          return <Flood key={item.id} meta={item} style={{ width: card, flexDirection: 'row', gap: 16, padding: 16 }}>
-            <Pressable accessibilityRole="link" accessibilityLabel={`${item.title}, details`} onPress={() => openTitle(item.id)} onLongPress={() => titleActions(item)}><Poster meta={item} width={112} /></Pressable>
-            <View style={{ flex: 1, justifyContent: 'space-between' }}>
-              <Pressable accessible={false} onPress={() => openTitle(item.id)} style={{ gap: 4 }}>
-                <T as="big" numberOfLines={2} style={{ fontSize: 20, lineHeight: 25 }}>{item.title}</T><T weight={500}>{n.more ? n.next : 'Caught up'}</T></Pressable>
-              <View style={{ gap: 8 }}>{n.part !== undefined && <Meter part={n.part} on="surface" />}<T as="small" numberOfLines={1}>{(n.more ? n.left : soon(item)) || ' '}</T>
-                {n.more ? <Btn small primary icon={Check} label={`Mark ${n.verb}`} hint={n.label} onPress={n.mark} /> : <Btn small label="Details" onPress={() => openTitle(item.id)} />}</View>
-            </View></Flood>
-        })}
-      </ScrollView>
-      {items.length > 1 && <View accessible={false} style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
-        {items.map((i, n) => <View key={i.id} style={{ width: n === at ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: n === at ? c.accent : c.track }} />)}</View>}
+    <View style={{ gap: 14 }}>
+      <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={width + GAP} decelerationRate="fast" disableIntervalMomentum scrollEventThrottle={16} onScroll={onScroll}
+        style={{ marginHorizontal: -20, marginBottom: -24 }} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 30, gap: GAP }}>
+        {items.map((item, n) => <Act key={item.id} item={item} n={n} x={x} width={width} soon={soon(item)} />)}</Animated.ScrollView>
+      {items.length > 1 && <View accessible={false} style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>{items.map((i, n) => <Dot key={i.id} n={n} x={x} step={width + GAP} />)}</View>}
     </View>
   )
 }
 
-/** What to say under the greeting: the most useful true thing right now. */
-function headline(releases: Release[], byId: Map<string, Item>, streak: number, waiting: number) {
-  const due = releases.filter(r => byId.has(r.itemId)), today = due.filter(r => dayKey(r.at) === dayKey(Date.now()))
-  if (today.length === 1) return `${byId.get(today[0].itemId)!.title} is out today.`
-  if (today.length > 1) return `${byId.get(today[0].itemId)!.title} and ${today.length - 1} more are out today.`
-  if (streak >= 3) return `That's ${streak} days in a row. Keep it going.`
-  const next = due[0] && byId.get(due[0].itemId)!
-  if (next) return `${next.title} ${next.mediaType === 'movie' ? 'comes out' : 'is back'} ${soonLabel(due[0].at)}.`
-  return waiting ? `${waiting} ${waiting === 1 ? 'title is' : 'titles are'} waiting where you left ${waiting === 1 ? 'it' : 'them'}.` : 'Nothing on the go. A good night to start something.'
-}
 const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening' }
 
+/** Seven bars and a total. The rest is a tap away, on the Dashboard. */
 function Week({ items, events }: { items: Item[]; events: HistoryEvent[] }) {
-  const c = useColors(), s = dashboard(items, events, '7', Date.now()), max = Math.max(...s.slots.map(x => x.watch + x.read)), total = s.totals.watch + s.totals.read, year = new Date().getFullYear()
+  const c = useColors(), skin = useSkin(), s = dashboard(items, events, '7', Date.now()), max = Math.max(...s.slots.map(x => x.watch + x.read)), total = s.totals.watch + s.totals.read
   return (
-    <Panel title="Your week" right={<Link label="Dashboard" onPress={() => router.push('/dashboard')} />}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 18 }}>
-        <T as="big" style={{ flex: 1 }}>{total ? duration(total) : 'Quiet so far'}</T>
-        <View accessible accessibilityRole="image" accessibilityLabel={s.slots.map(x => `${x.label} ${hours(x.watch + x.read)} hours`).join(', ')} style={{ flexDirection: 'row', gap: 7 }}>
-          {s.slots.map(x => <View key={x.full} style={{ alignItems: 'center', gap: 4 }}><View style={{ height: 44, width: 16, borderRadius: 5, backgroundColor: c.raised, justifyContent: 'flex-end', overflow: 'hidden' }}>
-            <View style={{ height: max ? `${(x.watch + x.read) / max * 100}%` : 0, backgroundColor: c.watch, borderRadius: 5 }} /></View><T as="tiny" tone="muted">{x.label.slice(0, 1)}</T></View>)}</View>
-      </View>
-      <Goal finished={finishedIn(events, year)} year={year} />
-    </Panel>
+    <Tap give={.98} accessibilityRole="link" accessibilityLabel={`This week: ${total ? duration(total) : 'nothing yet'}. ${s.slots.map(x => `${x.label} ${hours(x.watch + x.read)} hours`).join(', ')}`} accessibilityHint="Opens the dashboard" onPress={() => router.push('/dashboard')}>
+      <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flex: 1, gap: 2 }}><T as="label" tone="muted">This week</T><T as="big">{total ? duration(total) : 'Nothing yet'}</T></View>
+        <View style={{ flexDirection: 'row', gap: 6 }}>{s.slots.map(x => <View key={x.full} style={{ height: 48, width: 12, borderRadius: skin.r(6), backgroundColor: c.track, justifyContent: 'flex-end', overflow: 'hidden' }}>
+          <View style={{ height: max ? `${(x.watch + x.read) / max * 100}%` : 0, backgroundColor: c.watch, borderRadius: skin.r(6) }} /></View>)}</View>
+      </Panel></Tap>
   )
 }
 
 /** The first visit: a name, then a first title. */
 function Welcome({ name }: { name: string }) {
-  const [text, setText] = useState('')
-  return <Page title={name ? `Welcome, ${name.split(' ')[0]}` : 'Welcome'} about="This place is empty, and it's all yours.">
-    {name ? <Panel title="Put something on the shelf" about="Search for something you're watching or reading. The poster, episodes and details fill themselves in."><Btn primary icon={Search} label="Find a title" onPress={() => router.push('/find')} /></Panel>
-      : <Panel title="What should this place call you?"><Field label="Your first name" value={text} onChangeText={setText} maxLength={60} autoComplete="given-name" returnKeyType="done" onSubmitEditing={() => { if (text.trim()) void saveProfile({ name: text.trim() }) }} />
-        <Btn primary label="Save name" disabled={!text.trim()} onPress={() => void saveProfile({ name: text.trim() })} /></Panel>}
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{MEDIA_TYPES.map(t => <Btn key={t} small label={TYPE_PLURAL[t]} hint={`Find ${TYPE_PLURAL[t]}`} onPress={() => router.push({ pathname: '/find', params: { type: t } })} />)}</View>
+  const [text, setText] = useState(''), save = () => { if (text.trim()) void saveProfile({ name: text.trim() }) }
+  return <Page tab title={name ? `Hello, ${name.split(' ')[0]}` : 'Welcome'}>
+    <Rise>{name ? <Panel title="Add your first title"><Btn primary icon={Search} label="Find a title" onPress={() => router.push('/find')} /></Panel>
+      : <Panel title="What should we call you?"><Field label="Your first name" value={text} onChangeText={setText} maxLength={60} autoComplete="given-name" returnKeyType="done" onSubmitEditing={save} /><Btn primary label="Save name" disabled={!text.trim()} onPress={save} /></Panel>}</Rise>
+    <Rise n={1} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{MEDIA_TYPES.map(t => <Btn key={t} small label={TYPE_PLURAL[t]} hint={`Find ${TYPE_PLURAL[t]}`} onPress={() => router.push({ pathname: '/find', params: { type: t } })} />)}</Rise>
   </Page>
 }
 
@@ -93,29 +90,28 @@ export default function Home() {
   if (events && current.length) order.current ??= current.map(i => i.id)
   const rank = (i: Item) => { const n = order.current?.indexOf(i.id) ?? -1; return n < 0 ? Infinity : n }
   current.sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)))
-  const want = (items ?? []).filter(i => i.status === 'want').sort((a, b) => b.addedAt - a.addedAt).slice(0, 16), rest = current.slice(5)
+  const want = (items ?? []).filter(i => i.status === 'want').sort((a, b) => b.addedAt - a.addedAt).slice(0, 16), front = current.length > 8 ? 5 : 8, rest = current.slice(front)
   const ideas = recs.all.filter(r => (!byId.has(itemId(r.meta)) || added.has(itemId(r.meta))) && !me?.hidden.includes(itemId(r.meta))).slice(0, 14)
   const soon = (month ?? []).filter((r, n, all) => byId.has(r.itemId) && all.findIndex(x => x.itemId === r.itemId) === n).slice(0, 10)
-  const { at, bar } = useParts('Shelves', [!!rest.length && 'Keep going', !!want.length && 'Your list', !!soon.length && 'Coming up', !!ideas.length && 'For you'])
+  const { at, bar, part } = useParts('Shelves', [!!rest.length && 'Keep going', !!want.length && 'Up next', !!soon.length && 'Coming up', !!ideas.length && 'For you'])
   if (!items || !events || !month || !me) return <Loading />
-  if (!items.length) return cloud.session && !cloud.lastSync && !cloud.error ? <Page title="Welcome back"><T tone="muted">Fetching your library</T></Page> : <Welcome name={me.name} />
-  const week = month.filter(r => dayKey(r.at) < dayKey(now + 7 * 86400_000)), then = memory(items, events, now), W = 112
-  const when = (r: Release) => dayKey(r.at) < dayKey(now + 7 * 86400_000) ? soonLabel(r.at) : `on ${shortDay(r.at)}`
+  if (!items.length) return cloud.session && !cloud.lastSync && !cloud.error ? <Page tab title="Welcome back"><T tone="muted">Fetching your library</T></Page> : <Welcome name={me.name} />
+  const week = month.filter(r => dayKey(r.at) < dayKey(now + 7 * 86400_000)), W = 128, name = me.name.split(' ')[0]
+  const when = (r: Release) => { const s = dayKey(r.at) < dayKey(now + 7 * 86400_000) ? soonLabel(r.at) : shortDay(r.at); return s[0].toUpperCase() + s.slice(1) }
   const pull = async () => { setPulling(true); try { await Promise.all([syncNow(), refreshReleases(true)]) } finally { setPulling(false) } }
   return (
-    <Page title={`${greeting()}${me.name && `, ${me.name.split(' ')[0]}`}`} about={headline(week, byId, streaks(events, now).current, current.filter(canAdvance).length)} refresh={<RefreshControl refreshing={pulling} onRefresh={pull} />}
-      actions={<><IconBtn icon={Shuffle} label="Pick something for me" filled="btn" onPress={() => openPicker(recs.results)} /><IconBtn icon={Search} label="Find or add a title" filled="btn" onPress={() => router.push('/find')} /></>}>
-      {current.length ? <Stage items={current.slice(0, 5)} soon={i => { const r = week.find(x => x.itemId === i.id); return r && `Next ${soonLabel(r.at)}` }} />
-        : <Panel><Empty title="Nothing on the go" about="Set a title to Watching or Reading and it will wait for you here."><Btn primary label="Choose from your list" onPress={() => openLibrary({ status: 'want' })} /></Empty></Panel>}
-      <View style={{ gap: 12 }}>{bar}
-        {at === 0 && !!rest.length && <Shelf>{rest.map(i => <TitleCard key={i.id} item={i} width={W} next />)}</Shelf>}
-        {at === 1 && !!want.length && <Shelf>{want.map(i => <TitleCard key={i.id} item={i} width={W} />)}</Shelf>}
-        {at === 2 && !!soon.length && <Shelf>{soon.map(r => { const i = byId.get(r.itemId)!; return <Pressable key={r.id} accessibilityRole="link" accessibilityLabel={`${i.title}, ${r.label} ${when(r)}`} onPress={() => openTitle(i.id)} style={{ width: W, gap: 2 }}>
-          <Poster meta={i} width={W} /><T as="label" weight={600} numberOfLines={1} style={{ marginTop: 6 }}>{i.title}</T><T as="small" tone="muted" numberOfLines={2}>{r.label} {when(r)}</T></Pressable> })}</Shelf>}
-        {at === 3 && !!ideas.length && <Shelf>{ideas.map(r => { const id = itemId(r.meta); return <SuggestionCard key={id} meta={r.meta} reason={r.reason} width={W} owned={byId.has(id)} busy={added.has(id) && !byId.has(id)} onAdd={() => void add(r.meta)} /> })}</Shelf>}
-      </View>
-      <Week items={items} events={events} />
-      {then && <Panel tone="memory"><TitleRow meta={then.item} line={then.item.review ? `"${then.item.review}"` : then.item.rating ? `${then.when}, you finished it and gave it ${then.item.rating} out of 10.` : `${then.when}, you finished it. Still thinking about it?`} onPress={() => openTitle(then.item.id)} /></Panel>}
+    <Page tab title={name || greeting()} about={name ? greeting() : undefined} refresh={<RefreshControl refreshing={pulling} onRefresh={pull} />}
+      actions={<IconBtn icon={Search} label="Find or add a title" onPress={() => router.push('/find')} />}>
+      <Rise>{current.length ? <Stage items={current.slice(0, front)} soon={i => { const r = week.find(x => x.itemId === i.id); return r && when(r) }} />
+        : <Panel><Empty title="Nothing on the go"><Btn primary label="Choose from your list" onPress={() => openLibrary({ status: 'want' })} /></Empty></Panel>}</Rise>
+      <Rise n={2} style={{ gap: 18 }}>{bar}{part(<>
+        {at === 0 && !!rest.length && <Shelf>{rest.map((i, n) => <TitleCard key={i.id} n={n} item={i} width={W} next />)}</Shelf>}
+        {at === 1 && !!want.length && <Shelf>{want.map((i, n) => <TitleCard key={i.id} n={n} item={i} width={W} />)}</Shelf>}
+        {at === 2 && !!soon.length && <Shelf>{soon.map((r, n) => { const i = byId.get(r.itemId)!; return <Rise key={r.id} n={n} style={{ width: W }}><Tap accessibilityRole="link" accessibilityLabel={`${i.title}, ${r.label} ${when(r)}`} onPress={() => openTitle(i.id)}>
+          <Poster meta={i} width={W} /><T as="label" weight={600} numberOfLines={1} style={{ marginTop: 10 }}>{i.title}</T><T as="small" tone="muted" numberOfLines={1}>{when(r)}</T></Tap></Rise> })}</Shelf>}
+        {at === 3 && !!ideas.length && <Shelf>{ideas.map((r, n) => { const id = itemId(r.meta); return <SuggestionCard key={id} n={n} meta={r.meta} reason={r.reason} width={W} owned={byId.has(id)} busy={added.has(id) && !byId.has(id)} onAdd={() => void add(r.meta)} /> })}</Shelf>}</>)}
+      </Rise>
+      <Rise n={4}><Week items={items} events={events} /></Rise>
     </Page>
   )
 }

@@ -66,7 +66,7 @@ export function Heatmap({ weeks }: { weeks: { at: number; minutes: number }[][] 
   const facts = [[`${hours(total / 60)} hr`, 'In 12 months'], [`${hours(total / 60 / Math.max(1, active.length))} hr`, 'On an active day'], [best ? `${hours(best.minutes / 60)} hr` : 'None yet', best ? `Best, ${new Date(best.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'Biggest day']]
   return (
     <Panel title="Your past year">
-      <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onContentSizeChange={() => row.current?.scrollToEnd({ animated: false })} style={{ marginHorizontal: -18 }} contentContainerStyle={{ paddingHorizontal: 18 }}>
+      <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} onContentSizeChange={() => row.current?.scrollToEnd({ animated: false })} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20 }}>
         <Pressable accessibilityRole="image" accessibilityLabel={`Activity on ${active.length} days in the past year`} onPress={e => { const w = weeks[Math.floor(e.nativeEvent.locationX / STEP)]; setOn(w?.[Math.floor((e.nativeEvent.locationY - 18) / STEP)]) }}>
           <Svg pointerEvents="none" width={weeks.length * STEP} height={18 + 7 * STEP}>{weeks.map((w, i) => [name(i) ? <SvgText key={`m${i}`} x={i * STEP} y={11} fontSize={11} fill={c.muted}>{name(i)}</SvgText> : null,
             ...w.map((d, n) => <Rect key={d.at} x={i * STEP} y={18 + n * STEP} width={CELL} height={CELL} rx={3.5} fill={shades[level(d.minutes)]} stroke={on?.at === d.at ? c.ink : 'none'} strokeWidth={1.5} />)])}</Svg></Pressable></ScrollView>

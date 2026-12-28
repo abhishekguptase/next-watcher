@@ -1,25 +1,22 @@
+import { router } from 'expo-router'
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
-import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, PanResponder, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View,
-  type LayoutChangeEvent, type RefreshControlProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from 'react-native'
+import { ActivityIndicator, Animated, KeyboardAvoidingView, Modal, PanResponder, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View,
+  type RefreshControlProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from 'react-native'
+import Moving, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Check, ChevronDown, CircleAlert, Search, X, type LucideIcon } from '@/ui/icons'
-import { useSettings } from '@lib/settings'
-import { useColors, type Colors } from '@/theme'
+import { ArrowLeft, Check, ChevronDown, CircleAlert, Search, X, type LucideIcon } from '@/ui/icons'
+import { useFace, useFont, type Weight } from '@/fonts'
+import { useColors, useSkin, type Colors } from '@/theme'
+import { Grow, Swap, Tap, Underline } from './motion'
 
 // ---- Text ----
 
-const FACE = { 400: 'Inter_400Regular', 500: 'Inter_500Medium', 600: 'Inter_600SemiBold', 700: 'Inter_700Bold' }
-type Weight = keyof typeof FACE
-/** Android needs a separate family for each weight of a bundled font. */
-export function useFace(weight: Weight = 400): TextStyle {
-  return useSettings().font === 'system' ? { fontWeight: `${weight}` } : { fontFamily: FACE[weight] }
-}
-const SIZES = { title: [26, 32, 700], big: [22, 28, 700], head: [17, 23, 600], body: [15, 22, 400], label: [14, 20, 500], small: [13, 18, 400], tiny: [11, 14, 500] } as const
+const SIZES = { title: [30, 36, 700], big: [22, 28, 700], head: [17, 23, 600], body: [15, 22, 400], label: [14, 20, 500], small: [13, 18, 400], tiny: [11, 14, 500] } as const
 
 export function T({ as = 'body', tone, weight, center, style, ...rest }: TextProps & { as?: keyof typeof SIZES; tone?: keyof Colors; weight?: Weight; center?: boolean }) {
-  const c = useColors(), [fontSize, lineHeight, usual] = SIZES[as], face = useFace(weight ?? usual)
+  const c = useColors(), [size, lineHeight, usual] = SIZES[as], heading = size > 16, { face, scale } = useFont(weight ?? usual, heading)
   return <Text maxFontSizeMultiplier={1.5} accessibilityRole={as === 'title' || as === 'head' ? 'header' : undefined}
-    style={[{ color: c[tone ?? 'ink'], fontSize, lineHeight, letterSpacing: fontSize > 20 ? -0.4 : 0 }, face, center && { textAlign: 'center' }, style]} {...rest} />
+    style={[{ color: c[tone ?? 'ink'], fontSize: size * scale, lineHeight, letterSpacing: size > 24 ? -.7 : size > 20 ? -.4 : 0 }, face, center && { textAlign: 'center' }, style]} {...rest} />
 }
 
 // ---- Buttons ----
@@ -28,15 +25,14 @@ export function Btn({ label, icon: Icon, primary, danger, wide, small, disabled,
   label: string; icon?: LucideIcon; primary?: boolean; danger?: boolean; wide?: boolean; small?: boolean; disabled?: boolean; busy?: boolean
   onPress: () => void; /** What a screen reader says, when the label alone isn't enough. */ hint?: string; style?: StyleProp<ViewStyle>
 }) {
-  const c = useColors(), off = disabled || busy, ink = primary ? 'onAccent' : danger ? 'danger' : 'ink'
+  const c = useColors(), skin = useSkin(), off = disabled || busy, ink = primary ? 'onAccent' : danger ? 'danger' : 'ink', height = small ? 42 : 52
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={hint ?? label} accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onPress}
-      android_ripple={{ color: primary ? c.press : c.track }}
-      style={({ pressed }) => [{ minHeight: small ? 40 : 48, paddingHorizontal: small ? 14 : 18, borderRadius: 14, overflow: 'hidden', flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: primary ? c.accent : c.btn, opacity: off ? 0.55 : pressed && Platform.OS === 'ios' ? 0.75 : 1 }, wide && { alignSelf: 'stretch' }, style]}>
+    <Tap accessibilityRole="button" accessibilityLabel={hint ?? label} accessibilityState={{ disabled: off, busy }} disabled={off} onPress={onPress}
+      style={[{ minHeight: height, paddingHorizontal: small ? 16 : 22, borderRadius: skin.pill(height), flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: primary ? c.accent : c.btn, opacity: off ? .5 : 1 },
+        primary ? skin.main : skin.btn, wide && { alignSelf: 'stretch' }, style]}>
       {Icon && <Icon size={18} color={c[ink]} strokeWidth={2.25} />}
       <T as="label" weight={600} tone={ink} numberOfLines={1} style={{ flexShrink: 1 }}>{label}</T>
-    </Pressable>
+    </Tap>
   )
 }
 
@@ -44,62 +40,58 @@ export function IconBtn({ icon: Icon, label, onPress, tone = 'ink', filled, fill
   icon: LucideIcon; label: string; onPress: () => void; tone?: keyof Colors; filled?: keyof Colors; /** Paints the inside of the icon too. */ fill?: boolean
   size?: number; disabled?: boolean; busy?: boolean; selected?: boolean
 }) {
-  const c = useColors()
+  const c = useColors(), skin = useSkin()
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, busy, selected }} disabled={disabled || busy} onPress={onPress}
-      hitSlop={size < 44 ? (44 - size) / 2 : 0} android_ripple={{ color: c.track, borderless: !filled, radius: size / 2 }}
-      style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, overflow: filled ? 'hidden' : 'visible', alignItems: 'center', justifyContent: 'center',
-        backgroundColor: filled && c[filled], opacity: disabled ? 0.4 : pressed && Platform.OS === 'ios' ? 0.6 : 1 })}>
-      {busy ? <ActivityIndicator size="small" color={c[tone]} /> : <Icon size={size < 40 ? 17 : 21} color={c[tone]} fill={fill ? c[tone] : 'none'} strokeWidth={2.25} />}
-    </Pressable>
+    <Tap give={.86} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, busy, selected }} disabled={disabled || busy} onPress={onPress} hitSlop={size < 44 ? (44 - size) / 2 : 0}
+      style={[{ width: size, height: size, borderRadius: skin.pill(size), alignItems: 'center', justifyContent: 'center', backgroundColor: filled && c[filled], opacity: disabled ? .4 : 1 }, !!filled && (filled === 'accent' ? skin.main : skin.btn)]}>
+      {busy ? <ActivityIndicator size="small" color={c[tone]} /> : <Icon size={size < 40 ? 17 : 21} color={c[tone]} fill={fill ? c[tone] : 'none'} strokeWidth={2.1} />}
+    </Tap>
   )
 }
 
 export const Link = ({ label, onPress, hint }: { label: string; onPress: () => void; hint?: string }) => (
-  <Pressable accessibilityRole="link" accessibilityLabel={hint ?? label} hitSlop={10} onPress={onPress}>
+  <Pressable accessibilityRole="link" accessibilityLabel={hint ?? label} hitSlop={12} onPress={onPress}>
     {({ pressed }) => <T as="label" weight={600} tone={pressed ? 'press' : 'accent'}>{label}</T>}</Pressable>
 )
 
 // ---- Choices ----
 
 export interface Option { value: string; label: string; count?: number }
-/** One choice from a row that scrolls sideways. `tabs` splits a page into parts, so there is little to scroll down. */
+/** One choice from a row that scrolls sideways. `tabs` splits a page into parts, so there is little to scroll down. A count is only read aloud. */
 export function Chips({ label, value, options, onChange, tabs, pad = 20 }: { label: string; value: string; options: Option[]; onChange: (v: string) => void; tabs?: boolean; pad?: number }) {
-  const c = useColors(), row = useRef<ComponentRef<typeof ScrollView>>(null), places = useRef(new Map<string, number>())
-  const show = (animated: boolean) => { const x = places.current.get(value); if (x !== undefined) row.current?.scrollTo({ x: Math.max(0, x - 48), animated }) }
-  useEffect(() => show(true), [value])
+  const c = useColors(), skin = useSkin(), row = useRef<ComponentRef<typeof ScrollView>>(null), [places, setPlaces] = useState<Record<string, { x: number; width: number }>>({}), at = places[value]
+  useEffect(() => { if (at) row.current?.scrollTo({ x: Math.max(0, at.x - 56), animated: true }) }, [value, at?.x])
   return (
     <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} accessibilityRole={tabs ? 'tablist' : 'radiogroup'} accessibilityLabel={label} keyboardShouldPersistTaps="handled"
-      style={{ flexGrow: 0, marginHorizontal: -pad }} contentContainerStyle={{ paddingHorizontal: pad, gap: tabs ? 22 : 8 }}>
+      style={{ flexGrow: 0, marginHorizontal: -pad }} contentContainerStyle={{ paddingHorizontal: pad, paddingVertical: tabs ? 0 : 4, gap: tabs ? 24 : 8 }}>
       {options.map(o => {
         const on = o.value === value
-        return <Pressable key={o.value} accessibilityRole={tabs ? 'tab' : 'radio'} accessibilityState={tabs ? { selected: on } : { checked: on }} accessibilityLabel={o.count === undefined ? o.label : `${o.label}, ${o.count}`}
-          onPress={() => onChange(o.value)} hitSlop={{ top: 4, bottom: 4 }}
-          onLayout={(e: LayoutChangeEvent) => { places.current.set(o.value, e.nativeEvent.layout.x); if (on) show(false) }}
-          style={tabs ? { height: 42, justifyContent: 'center', borderBottomWidth: 2.5, borderColor: on ? c.accent : 'transparent', flexDirection: 'row', alignItems: 'center', gap: 6 }
-            : { height: 38, paddingHorizontal: 14, borderRadius: 19, backgroundColor: on ? c.accent : c.btn, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <T as="label" weight={on ? 600 : 500} tone={on ? (tabs ? 'ink' : 'onAccent') : tabs ? 'muted' : 'ink'}>{o.label}</T>
-          {o.count !== undefined && <T as="small" tone={on && !tabs ? 'onAccent' : 'muted'}>{o.count}</T>}
-        </Pressable>
+        return <Tap key={o.value} give={.94} accessibilityRole={tabs ? 'tab' : 'radio'} accessibilityState={tabs ? { selected: on } : { checked: on }} accessibilityLabel={o.count === undefined ? o.label : `${o.label}, ${o.count}`}
+          onPress={() => onChange(o.value)} hitSlop={{ top: 4, bottom: 4 }} onLayout={e => { const { x, width } = e.nativeEvent.layout; setPlaces(p => p[o.value]?.x === x && p[o.value]?.width === width ? p : { ...p, [o.value]: { x, width } }) }}
+          style={tabs ? { height: 44, justifyContent: 'center' } : [{ height: 40, paddingHorizontal: 16, borderRadius: skin.pill(40), backgroundColor: on ? c.accent : c.btn, justifyContent: 'center' }, on ? skin.main : skin.btn]}>
+          <T as={tabs ? 'body' : 'label'} weight={on ? 600 : 500} tone={on ? (tabs ? 'ink' : 'onAccent') : tabs ? 'muted' : 'ink'}>{o.label}</T>
+        </Tap>
       })}
+      {tabs && <Underline at={at} color={c.accent} radius={skin.r(2)} />}
     </ScrollView>
   )
 }
 
-/** Splits a page into tabs. A name left out drops its tab. */
+/** Splits a page into tabs. A name left out drops its tab. `Part` holds what the open tab shows, and moves in from that side. */
 export function useParts(label: string, names: (string | false)[]) {
-  const [pick, setPick] = useState<number>()
+  const [pick, setPick] = useState<number>(), was = useRef(0)
   const at = pick !== undefined && names[pick] ? pick : Math.max(0, names.findIndex(Boolean))
   const options = names.flatMap((n, i) => n ? [{ value: String(i), label: n }] : [])
-  return { at, bar: options.length > 1 ? <Chips tabs label={label} value={String(at)} onChange={v => setPick(Number(v))} options={options} /> : null }
+  return { at, bar: options.length > 1 ? <Chips tabs label={label} value={String(at)} onChange={v => { was.current = at; setPick(Number(v)) }} options={options} /> : null,
+    part: (children: ReactNode, gap = 20) => pick === undefined ? <View style={{ gap }}>{children}</View> : <Swap id={at} back={at < was.current} style={{ gap }}>{children}</Swap> }
 }
 
 // ---- Boxes ----
 
 export function Panel({ title, about, right, children, style, tone = 'surface' }: { title?: string; about?: string; right?: ReactNode; children?: ReactNode; style?: StyleProp<ViewStyle>; tone?: keyof Colors }) {
-  const c = useColors()
+  const c = useColors(), skin = useSkin()
   return (
-    <View style={[{ backgroundColor: c[tone], borderRadius: 20, padding: 18, gap: 14 }, style]}>
+    <View style={[{ backgroundColor: c[tone], borderRadius: skin.r(24), padding: 20, gap: 16 }, skin.card, tone !== 'surface' && { backgroundColor: c[tone] }, style]}>
       {title && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}><T as="head">{title}</T>{about && <T as="small" tone="muted">{about}</T>}</View>{right}</View>}
       {children}
@@ -107,42 +99,60 @@ export function Panel({ title, about, right, children, style, tone = 'surface' }
   )
 }
 
-export function Meter({ part, on = 'track' }: { part: number; on?: keyof Colors }) {
-  const c = useColors()
-  return <View style={{ height: 5, borderRadius: 3, backgroundColor: c[on], overflow: 'hidden', alignSelf: 'stretch' }}>
-    <View style={{ height: 5, borderRadius: 3, backgroundColor: c.accent, width: `${part > 0 ? Math.max(4, Math.min(1, part) * 100) : 0}%` }} /></View>
+export function Meter({ part, on = 'track', height = 5 }: { part: number; on?: keyof Colors; height?: number }) {
+  const c = useColors(), skin = useSkin()
+  return <View style={{ height, borderRadius: skin.r(height / 2), backgroundColor: c[on], overflow: 'hidden', alignSelf: 'stretch' }}><Grow part={part > 0 ? Math.max(.04, Math.min(1, part)) : 0} color={c.accent} height={height} radius={skin.r(height / 2)} /></View>
 }
 
 export function Empty({ title, about, children }: { title: string; about?: string; children?: ReactNode }) {
-  return <View style={{ alignItems: 'center', paddingVertical: 36, paddingHorizontal: 20, gap: 12 }}>
-    <T as="head" center>{title}</T>{about && <T tone="muted" center style={{ maxWidth: 320 }}>{about}</T>}{children}</View>
+  return <View style={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 20, gap: 14 }}>
+    <T as="big" center>{title}</T>{about && <T tone="muted" center style={{ maxWidth: 290 }}>{about}</T>}{children && <View style={{ marginTop: 6 }}>{children}</View>}</View>
 }
 
 export function Notice({ text, failed, action, onAction }: { text: string; failed?: boolean; action?: string; onAction?: () => void }) {
-  const c = useColors()
-  return <View accessibilityRole={failed ? 'alert' : undefined} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: failed ? c.raised : c.mark }}>
+  const c = useColors(), skin = useSkin()
+  return <View accessibilityRole={failed ? 'alert' : undefined} accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 10, padding: 16, borderRadius: skin.r(18), backgroundColor: failed ? c.raised : c.mark }}>
     {failed && <CircleAlert size={20} color={c.danger} />}
     <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}><T as="label" weight={400}>{text}</T>{action && <Link label={action} onPress={onAction!} />}</View></View>
 }
 
-export const Loading = () => { const c = useColors(); return <View style={{ flex: 1, backgroundColor: c.bg }} /> }
+/** The page's own colour, with whatever the chosen style paints over it. */
+export function Backdrop() {
+  const c = useColors(), { page } = useSkin()
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: c.bg, backgroundImage: page }} />
+}
+export const Loading = () => <View style={{ flex: 1 }}><Backdrop /></View>
 
-/** A page. Tabs have no bar at the top, so they draw their own title; other screens get one from the system. */
-export function Page({ title, about, actions, refresh, children, footer }: { title?: string; about?: string; actions?: ReactNode; refresh?: React.ReactElement<RefreshControlProps>; children: ReactNode; footer?: ReactNode }) {
-  const c = useColors(), top = useSafeAreaInsets().top, bottom = useSafeAreaInsets().bottom
+/** Room at the end of a tab's page, so nothing hides behind the bar that floats over it. */
+export const BAR = 62
+export const useFoot = () => useSafeAreaInsets().bottom + BAR + 34
+
+/** The top of a page. A tab says its name large; other screens have a way back, and their name in the middle once it has scrolled away (`late`). */
+export function Top({ title, about, actions, tab, close, y, late }: { title?: string; about?: string; actions?: ReactNode; tab?: boolean; close?: boolean; y?: { value: number }; late?: boolean }) {
+  const c = useColors(), { top } = useSafeAreaInsets(), name = useAnimatedStyle(() => ({ opacity: late && y ? interpolate(y.value, [170, 230], [0, 1], 'clamp') : 1 }))
+  const edge = useAnimatedStyle(() => ({ opacity: y ? interpolate(y.value, [0, 24], [0, 1], 'clamp') : 0 }))
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      {title !== undefined && <PageHead title={title} about={about} actions={actions} top={top} />}
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} enabled={title === undefined}>
-        <ScrollView refreshControl={refresh} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: title === undefined ? 12 : 6, gap: 18, paddingBottom: (title === undefined && !footer ? bottom : 0) + 28 }}>{children}</ScrollView>
-        {footer && <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: bottom + 12, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.bg }}>{footer}</View>}
-      </KeyboardAvoidingView>
+    <View style={{ paddingTop: top + (tab ? 14 : 6), paddingBottom: tab ? 12 : 6, paddingLeft: tab ? 20 : 8, paddingRight: tab ? 14 : 8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      {tab ? <View style={{ flex: 1 }}>{about && <T as="label" tone="muted" numberOfLines={1}>{about}</T>}<T as="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.7}>{title}</T></View>
+        : <><IconBtn icon={close ? X : ArrowLeft} label={close ? 'Close' : 'Back'} onPress={() => router.canGoBack() ? router.back() : router.replace('/')} /><Moving.View style={[{ flex: 1 }, name]}><T as="head" numberOfLines={1}>{title}</T></Moving.View></>}
+      {actions}
+      <Moving.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.line }, edge]} />
     </View>
   )
 }
-export function PageHead({ title, about, actions, top }: { title: string; about?: string; actions?: ReactNode; top: number }) {
-  return <View style={{ paddingTop: top + 10, paddingHorizontal: 20, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-    <View style={{ flex: 1 }}><T as="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{title}</T>{about && <T as="label" weight={400} tone="muted" numberOfLines={2}>{about}</T>}</View>{actions}</View>
+
+export function Page({ refresh, children, footer, gap = 28, ...top }: { title?: string; about?: string; actions?: ReactNode; tab?: boolean; close?: boolean; late?: boolean; refresh?: React.ReactElement<RefreshControlProps>; children: ReactNode; footer?: ReactNode; gap?: number }) {
+  const bottom = useSafeAreaInsets().bottom, foot = useFoot(), y = useSharedValue(0), onScroll = useAnimatedScrollHandler(e => { y.value = e.contentOffset.y })
+  return (
+    <View style={{ flex: 1 }}><Backdrop />
+      <Top {...top} y={y} />
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }} enabled={!top.tab}>
+        <Moving.ScrollView onScroll={onScroll} scrollEventThrottle={16} refreshControl={refresh} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, gap, paddingBottom: top.tab ? foot : footer ? 24 : bottom + 32 }}>{children}</Moving.ScrollView>
+        {footer && <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: bottom + 14 }}>{footer}</View>}
+      </KeyboardAvoidingView>
+    </View>
+  )
 }
 
 // ---- Forms ----
@@ -151,12 +161,12 @@ export function PageHead({ title, about, actions, top }: { title: string; about?
 export function Field({ label, error, hint, icon: Icon, right, area, value, onChangeText, ...rest }: Omit<TextInputProps, 'value' | 'onChangeText' | 'ref'> & {
   label: string; value: string; onChangeText: (s: string) => void; error?: string; hint?: string; icon?: LucideIcon; right?: ReactNode; area?: boolean
 }) {
-  const c = useColors(), face = useFace(500), [focus, setFocus] = useState(false), up = focus || !!value
+  const c = useColors(), skin = useSkin(), face = useFace(500), [focus, setFocus] = useState(false), up = focus || !!value
   const lift = useRef(new Animated.Value(up ? 1 : 0)).current
   useEffect(() => { Animated.timing(lift, { toValue: up ? 1 : 0, duration: 130, useNativeDriver: false }).start() }, [up])
   return (
     <View style={{ gap: 5 }}>
-      <View style={{ borderRadius: 14, borderWidth: 1.5, borderColor: error ? c.danger : focus ? c.accent : c.track, backgroundColor: c.surface, flexDirection: 'row', alignItems: area ? 'flex-start' : 'center', paddingLeft: 14 }}>
+      <View style={[{ borderRadius: skin.r(16), backgroundColor: c.surface, flexDirection: 'row', alignItems: area ? 'flex-start' : 'center', paddingLeft: 16, borderColor: c.track }, skin.field, (focus || error) && { borderWidth: skin.heavy ? 3 : 1.5, borderColor: error ? c.danger : c.accent }]}>
         {Icon && <Icon size={19} color={focus ? c.accent : c.muted} style={{ marginRight: 10 }} />}
         <View style={{ flex: 1 }}>
           <Animated.Text accessible={false} importantForAccessibility="no" maxFontSizeMultiplier={1.2} numberOfLines={1} pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 8, color: error ? c.danger : focus ? c.accent : c.muted,
@@ -173,9 +183,9 @@ export function Field({ label, error, hint, icon: Icon, right, area, value, onCh
 }
 
 export function SearchBox({ value, onChangeText, placeholder, autoFocus }: { value: string; onChangeText: (s: string) => void; placeholder: string; autoFocus?: boolean }) {
-  const c = useColors(), face = useFace()
+  const c = useColors(), skin = useSkin(), face = useFace()
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderRadius: 14, paddingLeft: 14, borderWidth: 1, borderColor: c.line }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.surface, borderRadius: skin.pill(48), paddingLeft: 16, borderColor: c.line }, skin.field, !skin.heavy && { borderWidth: Math.min(1, Number(skin.field.borderWidth ?? 1)) }]}>
       <Search size={19} color={c.muted} />
       <TextInput accessibilityLabel={placeholder} value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={c.muted} autoFocus={autoFocus} autoCorrect={false} returnKeyType="search"
         cursorColor={c.accent} selectionColor={c.accent} maxFontSizeMultiplier={1.3} style={[{ flex: 1, height: 46, paddingHorizontal: 10, paddingVertical: 0, fontSize: 15.5, color: c.ink }, face]} />
@@ -185,17 +195,17 @@ export function SearchBox({ value, onChangeText, placeholder, autoFocus }: { val
 }
 
 export function CheckRow({ label, on, onPress, left, about }: { label: string; on: boolean; onPress: () => void; left?: ReactNode; about?: string }) {
-  const c = useColors()
+  const c = useColors(), skin = useSkin()
   return <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
     {left}<View style={{ flex: 1 }}><T as="label" numberOfLines={1}>{label}</T>{about && <T as="small" tone="muted">{about}</T>}</View>
-    <View style={{ width: 24, height: 24, borderRadius: 8, borderWidth: on ? 0 : 2, borderColor: c.control, backgroundColor: on ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on && <Check size={16} strokeWidth={3} color={c.onAccent} />}</View></Pressable>
+    <View style={{ width: 24, height: 24, borderRadius: skin.r(8), borderWidth: on ? 0 : 2, borderColor: c.control, backgroundColor: on ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{on && <Check size={16} strokeWidth={3} color={c.onAccent} />}</View></Pressable>
 }
 
 // ---- Sheets ----
 
 /** Slides up from the bottom. Drag its handle down, tap outside or press back to close it. */
 export function Sheet({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
-  const c = useColors(), { height } = useWindowDimensions(), { bottom } = useSafeAreaInsets()
+  const c = useColors(), skin = useSkin(), { height } = useWindowDimensions(), { bottom } = useSafeAreaInsets()
   const y = useRef(new Animated.Value(height)).current, closing = useRef(false)
   const close = useRef(() => {})
   close.current = () => {
@@ -214,14 +224,14 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
       <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#0009', opacity: y.interpolate({ inputRange: [0, height], outputRange: [1, 0], extrapolate: 'clamp' }) }}>
         <Pressable accessibilityLabel="Close" style={{ flex: 1 }} onPress={() => close.current()} /></Animated.View>
       <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={{ flex: 1, justifyContent: 'flex-end' }}>
-        <Animated.View accessibilityViewIsModal style={{ maxHeight: height * 0.86, backgroundColor: c.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, transform: [{ translateY: y }], paddingBottom: bottom + 14 }}>
+        <Animated.View accessibilityViewIsModal style={{ maxHeight: height * 0.86, ...skin.sheet, borderBottomWidth: 0, backgroundColor: c.bg, borderTopLeftRadius: skin.r(30), borderTopRightRadius: skin.r(30), transform: [{ translateY: y }], paddingBottom: bottom + 18 }}>
           <View {...drag.panHandlers}>
             <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: c.track, marginTop: 10 }} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 10, paddingVertical: 6 }}>
-              <T as="head" numberOfLines={2} style={{ flex: 1 }}>{title}</T><IconBtn icon={X} label="Close" onPress={() => close.current()} /></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, paddingTop: 10, paddingBottom: 8 }}>
+              <T as="big" numberOfLines={2} style={{ flex: 1 }}>{title}</T><IconBtn icon={X} label="Close" onPress={() => close.current()} /></View>
           </View>
-          <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 10, gap: 16 }}>{children}</ScrollView>
-          {footer && <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>{footer}</View>}
+          <ScrollView style={{ flexGrow: 0 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 6, paddingBottom: 12, gap: 22 }}>{children}</ScrollView>
+          {footer && <View style={{ paddingHorizontal: 24, paddingTop: 12 }}>{footer}</View>}
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
@@ -230,17 +240,17 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
 
 /** A field that opens its choices in a sheet. */
 export function Select({ label, value, options, onChange, compact, style }: { label: string; value: string; options: Option[]; onChange: (v: string) => void; compact?: boolean; style?: StyleProp<ViewStyle> }) {
-  const c = useColors(), [open, setOpen] = useState(false), now = options.find(o => o.value === value)?.label ?? ''
+  const c = useColors(), skin = useSkin(), [open, setOpen] = useState(false), now = options.find(o => o.value === value)?.label ?? ''
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}: ${now}`} accessibilityHint="Opens a list of choices" onPress={() => setOpen(true)} android_ripple={{ color: c.track }}
-      style={[{ minHeight: compact ? 40 : 48, borderRadius: 14, overflow: 'hidden', backgroundColor: c.btn, paddingLeft: 14, paddingRight: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }, style]}>
-      <T as="label" weight={600} numberOfLines={1} style={{ flex: compact ? undefined : 1, flexShrink: 1 }}>{now}</T><ChevronDown size={18} color={c.muted} /></Pressable>
+    <Tap accessibilityRole="button" accessibilityLabel={`${label}: ${now}`} accessibilityHint="Opens a list of choices" onPress={() => setOpen(true)}
+      style={[{ minHeight: compact ? 42 : 52, borderRadius: skin.pill(compact ? 42 : 52), backgroundColor: c.btn, paddingLeft: 18, paddingRight: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }, skin.btn, style]}>
+      <T as="label" weight={600} numberOfLines={1} style={{ flex: compact ? undefined : 1, flexShrink: 1 }}>{now}</T><ChevronDown size={18} color={c.muted} /></Tap>
     {open && <Choose title={label} value={value} options={options} onChange={onChange} onClose={() => setOpen(false)} />}
   </>
 }
 export function Choose({ title, value, options, onChange, onClose }: { title: string; value: string; options: Option[]; onChange: (v: string) => void; onClose: () => void }) {
   const c = useColors()
   return <Sheet title={title} onClose={onClose}><View accessibilityRole="radiogroup">{options.map(o => <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ checked: o.value === value }} accessibilityLabel={o.label}
-    onPress={() => { onClose(); onChange(o.value) }} android_ripple={{ color: c.track }} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center' }}>
+    onPress={() => { onClose(); onChange(o.value) }} style={{ minHeight: 50, flexDirection: 'row', alignItems: 'center' }}>
     <T style={{ flex: 1 }} weight={o.value === value ? 600 : 400}>{o.label}</T>{o.value === value && <Check size={20} color={c.accent} strokeWidth={2.5} />}</Pressable>)}</View></Sheet>
 }

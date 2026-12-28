@@ -152,13 +152,13 @@ label.button > input[type=file] { position: absolute; inset: 0; margin: 0; opaci
 /* The frame: the menu down the left, with search and dark mode above the page */
 .shell { --side: 16rem; padding: 68px 0 0 var(--side) }
 nav { position: fixed; inset: 0 auto 0 0; z-index: 4; width: var(--side); display: flex; flex-direction: column; padding: .75rem; background: var(--sunk); border-right: 1px solid var(--line); --btn: var(--raised) }
-.brand { display: flex; align-items: center; gap: .625rem; flex: none; min-height: 48px; padding-inline: .625rem; margin-bottom: var(--s3); font-size: 1.25rem; font-weight: 650; font-family: var(--head); font-size-adjust: var(--head-size); font-stretch: 80%; color: var(--ink); text-decoration: none; min-width: 0 }
+.brand { display: flex; align-items: center; gap: .625rem; flex: none; min-height: 48px; padding-inline: .625rem; margin-bottom: var(--s3); font-size: 1.5rem; font-weight: 650; font-family: var(--head); font-size-adjust: var(--head-size); font-stretch: 80%; color: var(--ink); text-decoration: none; min-width: 0 }
 /* The name in two tones: the second word takes the colour of the chosen palette */
-.wordmark { white-space: nowrap; letter-spacing: -.01em; word-spacing: .08em }
+.wordmark { white-space: nowrap; font-weight: 750; letter-spacing: -.01em; word-spacing: .08em }
 .wordmark > span { color: var(--link) }
 /* With the usual font the name is set in Segoe UI, or in Inter where that is missing; a font picked in Appearance sets the name too */
-:root:not([data-font]) .wordmark, [data-font=inter] .wordmark { font-family: 'Segoe UI', 'Inter Variable', system-ui, sans-serif; font-weight: 600; font-stretch: 100% }
-.brand img { width: 38px; border-radius: calc(10px * var(--round)) }
+:root:not([data-font]) .wordmark, [data-font=inter] .wordmark { font-family: 'Segoe UI', 'Inter Variable', system-ui, sans-serif; font-weight: 700; font-stretch: 100% }
+.brand img { width: 40px; border-radius: calc(10px * var(--round)) }
 .brand > span { display: grid; min-width: 0; line-height: 1.15 }
 .brand small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-family: var(--text); font-size: var(--t-xs); font-weight: 500; font-stretch: 100%; line-height: 1.35 }
 .links { display: flex; flex-direction: column; gap: 2px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none }
@@ -491,10 +491,10 @@ html:has(.login) { background: var(--deep); scrollbar-gutter: auto }
 /* Log in and sign up share one card of one height, so nothing jumps when you switch */
 .login-box { --pad: clamp(1rem, 4.4dvh, 2.5rem); width: 100%; max-width: 32rem; min-height: min(40rem, 100dvh - 2 * var(--edge)); margin-inline: auto; padding: var(--pad) clamp(1.25rem, 2.6vw, 2.5rem) calc(var(--pad) * .5); display: flex; flex-direction: column; border-radius: calc(28px * var(--round)); background: var(--surface); box-shadow: 0 1px 2px #0b173522, 0 32px 64px -24px #0b173599 }
 .login-top { display: flex; align-items: center; justify-content: space-between; min-height: 48px }
-.login-brand { display: flex; align-items: center; gap: .625rem; font-size: 1.375rem; font-weight: 650; font-family: var(--head); font-size-adjust: var(--head-size); font-stretch: 80% }
-.login-brand img { width: 34px; border-radius: calc(10px * var(--round)) }
+.login-brand { display: flex; align-items: center; gap: .625rem; font-size: 1.75rem; font-weight: 650; font-family: var(--head); font-size-adjust: var(--head-size); font-stretch: 80% }
+.login-brand img { width: 40px; border-radius: calc(10px * var(--round)) }
 /* Phones: the name on two lines, so it clears the switch beside it */
-@media (max-width: 480px) { .login-brand { font-size: 1.1875rem; line-height: 1 } .login-brand img { width: 40px } .login-brand .wordmark > span { display: block } }
+@media (max-width: 480px) { .login-brand { font-size: 1.3125rem; line-height: 1 } .login-brand img { width: 40px } .login-brand .wordmark > span { display: block } }
 
 .login-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: var(--pill); background: var(--raised) }
 .login-tabs::before { content: ''; position: absolute; inset: 4px 50% 4px 4px; border-radius: inherit; background: var(--accent); transition: translate .35s var(--ease) }
@@ -859,18 +859,30 @@ thead th { font-weight: 600 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
 
 /* ---- Download page ---- */
-.get { min-height: 100dvh; max-width: 76rem; margin-inline: auto; padding: clamp(1rem, 3dvh, 2rem) clamp(1.25rem, 5vw, 3rem) var(--s6); display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1.5rem, 4dvh, 3rem); outline: 0 }
+.get { min-height: 100dvh; max-width: 80rem; margin-inline: auto; padding: clamp(1rem, 3dvh, 2rem) clamp(1.25rem, 4vw, 3rem); display: grid; grid-template-rows: auto 1fr; gap: clamp(1rem, 3dvh, 2rem); outline: 0 }
 .get .login-brand { width: fit-content; color: var(--ink); text-decoration: none }
-.get-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 5rem) }
+.get .login-brand .wordmark > span { display: inline }
+.get > section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(2rem, 5vw, 5rem) }
+/* The phone is cut off at the foot where there is no room for all of it, so the page never needs to scroll for it */
+.get-stage { height: 100%; min-height: 15rem; max-height: 50rem; display: grid; justify-items: center; align-content: safe center; padding-top: 1.5rem; padding-bottom: 1.5rem; border-radius: clamp(1.5rem, 3vw, 2.5rem); overflow: hidden; contain: size; background: color-mix(in srgb, var(--accent) 16%, var(--bg)) }
 .get-words { display: grid; gap: var(--s5) }
 .get-words h1 { font: 650 clamp(2.25rem, 5.2vw, 4rem)/1.05 var(--head); font-size-adjust: var(--head-size); letter-spacing: -.035em }
 .get-words > p { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.1875rem); text-wrap: pretty }
-.get-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4) }
-.get-go .primary { min-height: 54px; padding-inline: 1.5rem; font-size: 1.0625rem }
-.get-go a[aria-disabled] { opacity: .7; pointer-events: none }
-.get-go .muted { font-size: var(--t-sm) }
+/* Button, progress and result share one box, so nothing around them moves */
+.get-go { display: grid; gap: var(--s3); width: min(100%, 20rem); font-size: var(--t-sm) }
+.get-go > :nth-child(2) { width: 100%; height: 56px; border-radius: calc(12px * var(--round)); font-size: 1.0625rem; font-weight: 600 }
+.get-bar { position: relative; overflow: hidden; background: var(--mark); color: var(--on-mark) }
+.get-bar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .4em }
+.get-bar span + span { background: var(--accent); color: var(--on-accent) }
+.get-bar b { min-width: 2.7em; font-weight: 600; font-variant-numeric: tabular-nums }
+.get-done { display: flex; align-items: center; justify-content: center; gap: var(--s2); background: var(--mark); color: var(--on-mark); outline: 0; animation: get-in .35s var(--ease) }
+.get-done svg { animation: get-tick .5s .1s var(--ease) backwards }
+.get-help { min-height: 1.5em; color: var(--muted) }
+.get-help a { color: var(--link); font-weight: 600 }
+@keyframes get-in { from { opacity: 0; scale: .98 } }
+@keyframes get-tick { from { opacity: 0; scale: .3 } }
 /* Sized in em, so the whole phone scales from one number */
-.get-phone { justify-self: center; font-size: clamp(11px, min(2vw, 1.68dvh), 16px); width: 19em; padding: .55em; border-radius: 3em; background: #14264f; box-shadow: 0 0 0 1px var(--line), var(--lift) }
+.get-phone { justify-self: center; font-size: clamp(11px, min(1.9vw, (100dvh - 12rem) / 37.5), 18px); width: 19em; padding: .55em; border-radius: 3em; background: #14264f; box-shadow: 0 0 0 1px var(--line), var(--lift) }
 .get-phone > div { height: 36em; display: flex; flex-direction: column; gap: 1em; padding: 1.75em 1.1em 0; border-radius: 2.5em; overflow: hidden; background: var(--bg) }
 .get-phone :is(b, small, em) { display: block; font-size: .8em; font-style: normal; line-height: 1.35 }
 .get-phone small { color: var(--muted); font-size: .7em }
@@ -890,17 +902,10 @@ thead th { font-weight: 600 }
 .get-phone nav { all: unset; display: flex; justify-content: space-around; align-items: center; height: 4em; margin: -1em -1.1em 0; background: var(--surface); box-shadow: 0 -1px var(--line); color: var(--muted) }
 .get-phone nav span { display: grid; place-items: center; width: 3em; height: 2em; border-radius: 1em }
 .get-phone nav [data-on] { background: var(--mark); color: var(--on-mark) }
-.get-how { display: grid; gap: var(--s4); padding-top: var(--s5); border-top: 1px solid var(--line) }
-.get-how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) clamp(1.5rem, 4vw, 3rem); counter-reset: n }
-.get-how li { position: relative; padding-left: 3rem; counter-increment: n }
-.get-how li::before { content: counter(n); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 650 }
-.get-how h2 { font-size: 1.125rem; line-height: 2.125rem }
-.get-how li p { color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere } .get-how li b { color: var(--ink); font-weight: 600 }
-.get-how > p { font-size: var(--t-sm) }
 @media (max-width: 760px) {
-  .get-top { grid-template-columns: minmax(0, 1fr) }
+  .get > section { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr }
+  .get-stage { min-height: 11rem; align-content: start; padding-top: 2rem; padding-bottom: 0 }
   .get-words { gap: var(--s4) }
-  .get-go { display: grid; justify-items: center } .get-go .primary { width: 100% }
+  .get-go { width: 100% }
   .get-phone { font-size: clamp(12px, 3.7vw, 15px) }
-  .get-how ol { grid-template-columns: minmax(0, 1fr) }
 }

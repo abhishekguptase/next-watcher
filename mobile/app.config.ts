@@ -21,7 +21,7 @@ const config: ExpoConfig = {
     blockedPermissions: ['android.permission.RECORD_AUDIO', 'android.permission.CAMERA'],
   },
   plugins: [
-    'expo-router', 'expo-font', 'expo-image', 'expo-sqlite', 'expo-sharing', 'expo-status-bar',
+    'expo-router', 'expo-font', 'expo-image', 'expo-sqlite', 'expo-sharing', 'expo-status-bar', ['expo-navigation-bar', { enforceContrast: false }],
     ['expo-splash-screen', { image: './assets/splash.png', imageWidth: 160, backgroundColor: '#2457d6' }],
     ['expo-notifications', { icon: './assets/notification.png', color: '#2457d6' }],
     ['expo-image-picker', { cameraPermission: false, microphonePermission: false, photosPermission: 'Choose a profile picture or banner.' }],

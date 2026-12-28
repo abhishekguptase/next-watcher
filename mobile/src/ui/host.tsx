@@ -3,7 +3,7 @@ import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { AccessibilityInfo, Alert, Animated, Platform, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FullWindowOverlay } from 'react-native-screens'
-import { useColors } from '@/theme'
+import { useColors, useSkin } from '@/theme'
 import { Link, Sheet, T } from './base'
 
 /** Holds one thing that is on screen for the whole app, whoever asked for it. */
@@ -29,12 +29,12 @@ export function toast(text: string, undo?: () => void, failed = false) {
 export const toastError = (e: unknown) => toast(e instanceof Error ? e.message : 'Something went wrong. Try again.', undefined, true)
 
 function Toast({ text, undo, failed }: { text: string; undo?: () => void; failed?: boolean }) {
-  const c = useColors(), { bottom } = useSafeAreaInsets(), rise = useRef(new Animated.Value(0)).current
-  useEffect(() => { Animated.timing(rise, { toValue: 1, duration: 160, useNativeDriver: true }).start() }, [])
+  const c = useColors(), skin = useSkin(), { bottom } = useSafeAreaInsets(), rise = useRef(new Animated.Value(0)).current
+  useEffect(() => { Animated.spring(rise, { toValue: 1, speed: 16, bounciness: 5, useNativeDriver: true }).start() }, [])
   const Icon = failed ? CircleAlert : CircleCheck
   return (
-    <Animated.View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 16, right: 16, bottom: bottom + 92, opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
-      <Pressable accessibilityLabel={text} accessibilityHint="Tap to dismiss" onPress={() => toasts.set(null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.surface, borderRadius: 16, borderWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingVertical: 14, elevation: 6, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+    <Animated.View accessibilityLiveRegion="polite" style={{ position: 'absolute', left: 16, right: 16, bottom: bottom + 92, opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [36, 0] }) }] }}>
+      <Pressable accessibilityLabel={text} accessibilityHint="Tap to dismiss" onPress={() => toasts.set(null)} style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: skin.r(20), paddingHorizontal: 18, paddingVertical: 15 }, skin.bar, { backgroundColor: c.surface }]}>
         <Icon size={20} color={failed ? c.danger : c.accent} /><T as="label" numberOfLines={3} style={{ flex: 1 }}>{text}</T>
         {undo && <Link label="Undo" onPress={() => { undo(); toasts.set(null) }} />}</Pressable>
     </Animated.View>
@@ -51,7 +51,7 @@ export const openActions = (title: string, actions: (Action | false | undefined)
 function Actions({ title, actions, close }: { title: string; actions: Action[]; close: () => void }) {
   const c = useColors()
   return <Sheet title={title} onClose={close}><View>{actions.map(({ label, icon: Icon, danger, onPress }) => <Pressable key={label} accessibilityRole="button" onPress={() => { close(); onPress() }}
-    android_ripple={{ color: c.track }} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+    style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
     <Icon size={21} color={danger ? c.danger : c.muted} /><T tone={danger ? 'danger' : 'ink'} style={{ flex: 1 }}>{label}</T></Pressable>)}</View></Sheet>
 }
 

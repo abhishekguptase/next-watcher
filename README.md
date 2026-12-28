@@ -52,7 +52,8 @@ npm install
 npm run apk
 ```
 
-This makes `mobile/build/next-watcher.apk`, which you can copy to an Android phone and open. It needs JDK 17 and the Android SDK
+This makes `mobile/build/next-watcher.apk`, and copies it to `public`, where the website's `/download` page hands it out: commit and push to publish it.
+Raise `version` and `versionCode` in `mobile/app.config.ts` first. The file is for 64-bit phones. It needs JDK 17 and the Android SDK
 (Android Studio includes both), and on Windows also CMake 3.31.6 from its SDK Manager and long paths switched on. `npm run android` builds a development version on a connected phone or emulator and reloads as you edit.
 Building for iPhone needs a Mac (`npm run ios`) or [Expo's build service](https://docs.expo.dev/build/introduction/).
 
@@ -63,7 +64,7 @@ Building for iPhone needs a Mac (`npm run ios`) or [Expo's build service](https:
 
 ## Android wrapper
 
-The website can also be packed into an Android app with Capacitor. It looks like the website, with all its visual styles; the phone app above is the native one.
+The website can also be packed into an Android app with Capacitor. It is the website in a frame; the phone app above is the native one, with the same styles, palettes and fonts.
 
 Install [Android Studio](https://developer.android.com/studio), then:
 

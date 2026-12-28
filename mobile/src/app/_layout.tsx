@@ -1,15 +1,11 @@
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular'
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium'
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold'
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold'
-import { useFonts } from 'expo-font'
 import { useLinkingURL } from 'expo-linking'
 import * as Notifications from 'expo-notifications'
 import { router, Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import * as SystemUI from 'expo-system-ui'
-import { useEffect } from 'react'
+import { NavigationBar } from 'expo-navigation-bar'
+import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { startCloud, supabase, useCloud } from '@lib/cloud'
@@ -18,7 +14,7 @@ import { refreshReleases } from '@lib/releases'
 import { applyTheme, useSettings } from '@lib/settings'
 import { startReminders } from '@/reminders'
 import { useColors, useDark } from '@/theme'
-import { useFace } from '@/ui/base'
+import { loadFont } from '@/fonts'
 import { Host, toast } from '@/ui/host'
 
 void SplashScreen.preventAutoHideAsync()
@@ -30,11 +26,12 @@ void refreshReleases()
 export const unstable_settings = { anchor: '(tabs)' }
 
 export default function Root() {
-  const [fonts, failed] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold })
-  const items = useItems(), cloud = useCloud(), { guest } = useSettings(), c = useColors(), dark = useDark(), face = useFace(600)
-  const ready = (fonts || !!failed) && !!items && cloud.ready
+  const [fonts, setFonts] = useState(false)
+  const items = useItems(), cloud = useCloud(), { guest, font } = useSettings(), c = useColors(), dark = useDark()
+  const ready = fonts && !!items && cloud.ready
   // A new phone starts at the login page. One that already holds a library never gets locked out of it.
   const outside = cloud.recovering || (!items?.length && !guest && !cloud.session)
+  useEffect(() => { void loadFont(font).catch(() => {}).finally(() => setFonts(true)) }, [])
   useEffect(() => { if (ready) void SplashScreen.hideAsync() }, [ready])
   useEffect(() => { void SystemUI.setBackgroundColorAsync(c.bg) }, [c.bg])
   useEffect(() => startReminders(), [])
@@ -52,32 +49,16 @@ export default function Root() {
     if (typeof id === 'string') router.push({ pathname: '/title/[id]', params: { id } }); else router.navigate('/calendar')
   }, [ready, outside, tapped])
   if (!ready) return null
-  const modal = { presentation: 'modal' as const }
+  const modal = { presentation: 'modal' as const, animation: 'slide_from_bottom' as const }
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><View style={{ flex: 1, backgroundColor: c.bg }}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
-      <Stack screenOptions={{
-        headerStyle: { backgroundColor: c.bg }, headerTintColor: c.ink, headerTitleStyle: { ...face, fontSize: 18 }, headerShadowVisible: false,
-        headerBackButtonDisplayMode: 'minimal', contentStyle: { backgroundColor: c.bg },
-      }}>
-        <Stack.Protected guard={outside}><Stack.Screen name="login" options={{ headerShown: false, animation: 'fade' }} /></Stack.Protected>
+      <StatusBar style={dark ? 'light' : 'dark'} /><NavigationBar style={dark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, animation: 'ios_from_right', animationDuration: 320, contentStyle: { backgroundColor: c.bg } }}>
+        <Stack.Protected guard={outside}><Stack.Screen name="login" options={{ animation: 'fade' }} /></Stack.Protected>
         <Stack.Protected guard={!outside}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Next Watcher' }} />
-          <Stack.Screen name="account" options={{ headerShown: false, ...modal }} />
-          <Stack.Screen name="find" options={{ title: 'Find or add a title', ...modal }} />
-          <Stack.Screen name="manual" options={{ title: 'Add a title by hand', ...modal }} />
-          <Stack.Screen name="title/[id]" options={{ title: '' }} />
-          <Stack.Screen name="collections/index" options={{ title: 'Collections' }} />
-          <Stack.Screen name="collections/[id]" options={{ title: '' }} />
-          <Stack.Screen name="collections/edit" options={{ title: 'Collection', ...modal }} />
-          <Stack.Screen name="favourites" options={{ title: 'Favourites' }} />
-          <Stack.Screen name="dashboard" options={{ title: 'Dashboard' }} />
-          <Stack.Screen name="history" options={{ title: 'History' }} />
-          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
-          <Stack.Screen name="appearance" options={{ title: 'Appearance' }} />
-          <Stack.Screen name="profile/index" options={{ title: 'Profile' }} />
-          <Stack.Screen name="profile/edit" options={{ title: 'Edit profile', ...modal }} />
-          <Stack.Screen name="profile/password" options={{ title: 'Change password', ...modal }} />
+          <Stack.Screen name="(tabs)" options={{ title: 'Next Watcher', animation: 'fade' }} />
+          {['account', 'find', 'manual', 'collections/edit', 'profile/edit', 'profile/password'].map(name => <Stack.Screen key={name} name={name} options={modal} />)}
+          {['title/[id]', 'collections/index', 'collections/[id]', 'favourites', 'dashboard', 'history', 'settings', 'appearance', 'profile/index'].map(name => <Stack.Screen key={name} name={name} />)}
         </Stack.Protected>
       </Stack>
       <Host />

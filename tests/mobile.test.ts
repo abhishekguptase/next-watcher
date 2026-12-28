@@ -1,6 +1,9 @@
 import { expect, it } from 'vitest'
 import { Store, type Write } from '../mobile/src/platform/tables'
+import { makeColors } from '../mobile/src/colors'
+import { dress } from '../mobile/src/look'
 import { plan } from '../mobile/src/plan'
+import { LOOKS, PALETTES } from '../src/lib/looks'
 import type { Item } from '../src/lib/types'
 
 const make = (save: (w: Write[]) => Promise<void> = async () => {}, rows: Write[] = []) =>
@@ -65,4 +68,17 @@ it('stays under the number of waiting notifications a phone allows', () => {
   const items = Array.from({ length: 90 }, (_, i) => item(`t${i}`)), out = plan(items, items.map((i, n) => release(i.id, now + (90 - n) * 60_000)), now)
   expect(out.length).toBe(50)
   expect(out[0].title).toBe('t89')
+})
+
+const light = (hex: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + .05) / (y + .05) }
+
+it('keeps words readable in every style, palette and mode', () => {
+  const poor: string[] = []
+  for (const [look] of LOOKS) for (const [palette] of PALETTES) for (const dark of [false, true]) {
+    const { c } = dress(look, makeColors(palette, 330, dark), dark)
+    const pairs = { 'ink on page': [c.ink, c.bg], 'ink on card': [c.ink, c.surface], 'ink on button': [c.ink, c.btn], 'quiet on page': [c.muted, c.bg], 'quiet on card': [c.muted, c.surface], 'on accent': [c.onAccent, c.accent], 'on mark': [c.onMark, c.mark], 'link on page': [c.accent, c.bg], 'link on card': [c.accent, c.surface], 'ink on warm': [c.ink, c.warm], 'ink on cool': [c.ink, c.cool], 'error on page': [c.danger, c.bg] }
+    for (const [name, [a, b]] of Object.entries(pairs)) if (contrast(a, b) < 4.5) poor.push(`${look} ${palette} ${dark ? 'dark' : 'light'}: ${name} ${contrast(a, b).toFixed(2)}`)
+  }
+  expect(poor).toEqual([])
 })

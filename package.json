@@ -10,7 +10,7 @@
     "build": "vite build",
     "e2e": "node scripts/e2e.mjs",
     "preview": "vite preview",
-    "android:sync": "vite build && cap sync android",
+    "android:sync": "vite build && node -e \"fs.rmSync('dist/next-watcher.apk', { force: true })\" && cap sync android",
     "android:open": "cap open android"
   },
   "dependencies": {

@@ -1,32 +1,10 @@
 import { ArrowDownToLine, CalendarDays, Check, Compass, House, LibraryBig, Menu } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import app from '../app.json'
 import { SCENE } from '../components/AuthArt'
 import { Wordmark } from '../components/ui'
 import type { MediaType } from '../lib/types'
-
-const REPO = 'abhishekguptase/next-watcher', FILE = 'next-watcher.apk'
-
-interface Release { url: string; about?: string }
-/** The newest app published on GitHub. Null when there is none yet; undefined while asking. */
-function useRelease() {
-  const [release, setRelease] = useState<Release | null>()
-  useEffect(() => {
-    // When GitHub can't be asked, its own address for the newest file still works.
-    const plain = { url: `https://github.com/${REPO}/releases/latest/download/${FILE}` }
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000)
-    let live = true
-    fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { signal: ctl.signal }).then(async r => {
-      if (r.status === 404) return null
-      if (!r.ok) return plain
-      const { tag_name, assets } = await r.json() as { tag_name: string; assets: { name: string; size: number; browser_download_url: string }[] }
-      const file = assets.find(a => a.name === FILE) ?? assets.find(a => a.name.endsWith('.apk'))
-      return file ? { url: file.browser_download_url, about: `Version ${tag_name.replace(/^\D+/, '')}, ${Math.round(file.size / 1048576)} MB` } : null
-    }).catch(() => plain).then(r => { if (live) setRelease(r) }).finally(() => clearTimeout(timer))
-    return () => { live = false; clearTimeout(timer); ctl.abort() }
-  }, [])
-  return release
-}
 
 const Art = ({ type }: { type: MediaType }) => <svg viewBox="0 0 200 300">{SCENE[type]}</svg>
 
@@ -42,30 +20,58 @@ const Phone = () => (
   </div></div>
 )
 
+const FILE = '/next-watcher.apk', FILL = 1800
+const wait = (ms: number) => new Promise(done => setTimeout(done, ms))
+/** Whether the file is really there. The site answers unknown addresses with a page, so that counts as missing. */
+const ready = () => fetch(FILE, { method: 'HEAD', signal: AbortSignal.timeout(8000) }).then(r => r.ok && !r.headers.get('content-type')?.includes('html'), () => false)
+
+/** The button fills up while the file is checked, then hands it to the browser, which shows the download itself. */
+function Get() {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle'), [part, setPart] = useState(0), live = useRef(true), result = useRef<HTMLDivElement>(null)
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
+  // The button is gone by now, so keyboard focus moves on to what replaced it.
+  useEffect(() => { if (state === 'done') result.current?.focus({ preventScroll: true }) }, [state])
+  const start = async () => {
+    setState('busy'); setPart(0)
+    const began = performance.now()
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, now - began) / FILL)
+      if (!live.current) return
+      setPart(Math.round((t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2) * 100))
+      if (t < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+    const [there] = await Promise.all([ready(), wait(FILL + 200)])
+    if (!live.current) return
+    if (!there) return setState('failed')
+    const link = document.createElement('a')
+    link.href = FILE; link.download = 'next-watcher.apk'; link.click()
+    setState('done')
+  }
+  return (
+    <div className="get-go">
+      <p className="muted">Version {app.version}, {app.size} MB. For Android 7 or newer</p>
+      {state === 'done' ? <div className="get-done" role="status" tabIndex={-1} ref={result}><Check size={20} strokeWidth={2.75} /> Download started</div>
+        : state === 'busy' ? <div className="get-bar" role="progressbar" aria-label="Starting download" aria-valuenow={part}>
+          <span>Starting download <b>{part}%</b></span><span aria-hidden="true" style={{ clipPath: `inset(0 ${100 - part}% 0 0)` }}>Starting download <b>{part}%</b></span></div>
+        : <button className="primary" onClick={() => void start()}><ArrowDownToLine size={20} /> {state === 'failed' ? 'Try again' : 'Download for Android'}</button>}
+      <p className="get-help" role={state === 'failed' ? 'alert' : undefined}>{state === 'done' ? <>Didn't start? <a href={FILE} download>Download it directly</a></> : state === 'failed' ? "The download couldn't start. Check your connection." : ''}</p>
+    </div>
+  )
+}
+
 /** Only reached by its address: nothing in the app links here. */
 export function Download() {
-  const release = useRelease()
   return (
     <main className="get" tabIndex={-1}>
       <header><Link to="/" className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></Link></header>
-      <section className="get-top">
+      <section>
         <div className="get-words">
           <h1>Your library, in your pocket</h1>
           <p>Mark episodes with a tap, see what comes out this week, and get a reminder when it does. Log in and everything you track here is there too.</p>
-          <div className="get-go">
-            {release === null ? <button className="primary" disabled>Not released yet</button>
-              : <a className="button primary" href={release?.url} aria-disabled={!release || undefined}><ArrowDownToLine size={20} /> Download for Android</a>}
-            <span className="muted" role="status">{release === null ? 'The first version is on its way. Check back soon.' : `${release?.about ? `${release.about}. ` : ''}For Android 7 or newer`}</span></div>
+          <Get />
         </div>
-        <Phone />
-      </section>
-      <section className="get-how" aria-label="How to install">
-        <ol>
-          <li><h2>Download the file</h2><p>Open <b>{location.host}<wbr />/download</b> on your phone and press the button.</p></li>
-          <li><h2>Allow the install</h2><p>Open the file. Android asks once if your browser may install apps, because this one isn't from the Play Store.</p></li>
-          <li><h2>Log in</h2><p>Use the account you have here. No account? Your library can live on the phone alone.</p></li>
-        </ol>
-        <p className="muted">On an iPhone, open <Link to="/">the website</Link> in Safari, press Share, then Add to Home Screen.</p>
+        <div className="get-stage"><Phone /></div>
       </section>
     </main>
   )

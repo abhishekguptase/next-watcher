@@ -9,16 +9,17 @@ import { saveProfile, useProfile, type Profile } from '@lib/profile'
 import { choose, type Recommendation } from '@lib/recommend'
 import { itemId } from '@lib/store'
 import { MEDIA_TYPES } from '@lib/types'
-import { useColors } from '@/theme'
+import { useColors, useSkin } from '@/theme'
 import { Btn, Chips, Field, Link, Meter, Select, Sheet, T } from './base'
 import { openSheet } from './host'
+import { Swap } from './motion'
 import { Flood, metaLine, openTitle, Poster, useAdder } from './titles'
 
 export const framed = (at: number) => ({ left: `${at}%`, top: `${at}%` }) as const
 
 export function Avatar({ profile, size, src = profile?.avatar, at = profile?.avatarAt ?? 50 }: { profile?: Pick<Profile, 'name' | 'username' | 'avatar' | 'avatarAt'>; size: number; src?: string; at?: number }) {
-  const c = useColors(), letter = [...(profile?.name || profile?.username || '')][0]
-  return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: c.mark, alignItems: 'center', justifyContent: 'center' }}>
+  const c = useColors(), skin = useSkin(), letter = [...(profile?.name || profile?.username || '')][0]
+  return <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: skin.pill(size), overflow: 'hidden', backgroundColor: c.mark, alignItems: 'center', justifyContent: 'center' }}>
     {src ? <Image source={{ uri: src }} contentFit="cover" contentPosition={framed(at)} style={{ width: size, height: size }} />
       : letter ? <T weight={600} tone="onMark" style={{ fontSize: size * 0.42, lineHeight: size * 0.54 }}>{letter.toUpperCase()}</T> : <UserRound size={size * 0.5} color={c.onMark} />}</View>
 }
@@ -32,8 +33,8 @@ export function Goal({ finished, year }: { finished: number; year: number }) {
     <Field label={`Titles to finish in ${year}`} value={text} onChangeText={setText} keyboardType="number-pad" maxLength={4} placeholder="24" autoFocus />
     <View style={{ flexDirection: 'row', gap: 10 }}><Btn small primary label="Set goal" onPress={() => { void saveProfile({ goal: Math.max(0, Math.floor(Number(text)) || 0) }); setText(undefined) }} /><Btn small label="Cancel" onPress={() => setText(undefined)} /></View></View>
   if (!goal) return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><T as="label" weight={400} style={{ flex: 1 }}>{finished} finished in {year}</T><Btn small label="Set a goal" onPress={() => setText('24')} /></View>
-  return <View style={{ gap: 8 }}>
-    <T as="label" weight={400}><T as="label" weight={700}>{finished}</T> of {goal} finished in {year}</T><Meter part={finished / goal} />
+  return <View style={{ gap: 12 }}>
+    <T as="label" weight={400}><T as="label" weight={700}>{finished}</T> of {goal} finished</T><Meter height={8} part={finished / goal} />
     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T as="small" tone="muted">{finished >= goal ? 'Goal reached' : part > 0.9 ? `${goal - finished} to go before New Year` : pace >= goal ? 'On track to get there' : `At this pace, ${pace} by December`}</T>
       <Link label="Change" hint="Change goal" onPress={() => setText(String(goal))} /></View></View>
 }
@@ -51,10 +52,10 @@ function Picker({ recs, close }: { recs: Recommendation[]; close: () => void }) 
       <Chips label="Where from" value={from} onChange={set(setFrom)} options={[{ value: 'mine', label: 'From my list' }, { value: 'new', label: 'Something new' }]} />
       <View style={{ flexDirection: 'row', gap: 10 }}><Select label="I have" value={minutes} onChange={set(setMinutes)} options={TIMES} style={{ flex: 1 }} />
         <Select label="I'm in the mood for" value={type} onChange={set(setType)} options={[{ value: '', label: 'Anything' }, ...MEDIA_TYPES.map(t => ({ value: t, label: TYPE_PLURAL[t] }))]} style={{ flex: 1 }} /></View>
-      {pick ? <Flood meta={pick.meta} style={{ flexDirection: 'row', gap: 16 }}><Poster meta={pick.meta} width={104} />
-        <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}><T as="small" tone="muted">{pick.why}</T><T as="head" numberOfLines={3}>{pick.meta.title}</T>
-          <T as="small">{pick.item && pick.meta.mediaType !== 'movie' ? unitLabel(pick.item, pick.item.progress + 1) : metaLine(pick.meta)}, {duration(unitMinutes(pick.meta))}</T>
-          {pick.item ? <Btn small primary label="Open" onPress={() => { close(); openTitle(pick.item!.id) }} /> : <Btn small primary icon={Plus} label={added.has(id!) ? 'Added' : 'Add to my list'} disabled={added.has(id!)} onPress={() => void add(pick.meta)} />}</View></Flood>
+      {pick ? <Swap id={id!}><Flood meta={pick.meta} style={{ flexDirection: 'row', gap: 18 }}><Poster meta={pick.meta} width={112} />
+        <View style={{ flex: 1, gap: 6, alignItems: 'flex-start' }}><T as="big" numberOfLines={3}>{pick.meta.title}</T>
+          <T as="small" style={{ flex: 1 }}>{pick.item && pick.meta.mediaType !== 'movie' ? unitLabel(pick.item, pick.item.progress + 1) : metaLine(pick.meta)}, {duration(unitMinutes(pick.meta))}</T>
+          {pick.item ? <Btn small primary label="Open" onPress={() => { close(); openTitle(pick.item!.id) }} /> : <Btn small primary icon={Plus} label={added.has(id!) ? 'Added' : 'Add to my list'} disabled={added.has(id!)} onPress={() => void add(pick.meta)} />}</View></Flood></Swap>
         : <T tone="muted">Nothing fits. Give it more time, or choose Anything.</T>}
     </Sheet>
   )

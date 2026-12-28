@@ -15,5 +15,5 @@ export default function Password() {
     if (error) return setError(explain(error.message))
     toast('Password changed'); router.back()
   }
-  return <Page footer={<Btn wide primary label="Change password" disabled={!password} busy={busy} onPress={() => void save()} />}><PasswordField fresh label="New password" value={password} error={error} onChange={v => { setPassword(v); setError(undefined) }} onDone={() => void save()} /></Page>
+  return <Page close title="Change password" footer={<Btn wide primary label="Change password" disabled={!password} busy={busy} onPress={() => void save()} />}><PasswordField fresh label="New password" value={password} error={error} onChange={v => { setPassword(v); setError(undefined) }} onDone={() => void save()} /></Page>
 }

@@ -307,18 +307,16 @@ async function tracking() {
   })
 }
 async function discovery() {
-  await step('the download page follows what is on GitHub, and nothing links to it', async () => {
-    const latest = 'https://api.github.com/repos/*/*/releases/latest', apk = 'https://github.com/x/y/next-watcher.apk'
-    const visit = async (answer, look) => {
-      const p = await context.newPage()
-      await p.route(latest, answer); await p.goto(base + 'download'); await look(p); await p.close()
-    }
-    await visit(r => r.fulfill({ json: { tag_name: 'v1.2.0', assets: [{ name: 'next-watcher.apk', size: 50 * 1048576, browser_download_url: apk }] } }), async p => {
-      await p.getByText('Version 1.2.0, 50 MB').waitFor()
-      if (await p.getByRole('link', { name: 'Download for Android' }).getAttribute('href') !== apk) throw new Error('wrong file')
-    })
-    await visit(r => r.fulfill({ status: 200, json: { tag_name: 'v1', assets: [] } }), p => p.getByRole('button', { name: 'Not released yet' }).waitFor())
-    await visit(r => r.abort(), p => p.locator('.get-go a[href$="/releases/latest/download/next-watcher.apk"]').waitFor())
+  await step('the download page hands out the phone app, and nothing links to it', async () => {
+    await page.goto(base + 'download')
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download for Android' }).click()])
+    await visible('Download started')
+    const [again] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download it directly' }).click()])
+    assert.equal(again.suggestedFilename(), 'next-watcher.apk')
+    assert.equal(file.suggestedFilename(), 'next-watcher.apk')
+    assert.equal(readFileSync(await file.path()).subarray(0, 2).toString(), 'PK', 'not an app')
+    await page.route('**/next-watcher.apk', r => r.fulfill({ contentType: 'text/html', body: '' })); await page.reload(); await page.getByRole('button', { name: 'Download for Android' }).click()
+    await page.getByRole('button', { name: 'Try again' }).waitFor(); await page.unroute('**/next-watcher.apk')
     await go('/'); await visible('Coming up')
     if (await page.locator('a[href*="download"]').count()) throw new Error('something links to the download page')
   })
@@ -459,7 +457,8 @@ const run = (name, state) => new Promise(done => {
   child.on('close', code => { console.log(`\n${name}\n${out.trimEnd()}`); if (code) problems.push(`the ${name} group failed`); done() })
 })
 try {
-  if (part) { await go('/'); await groups[part]() } else {
+  // Three browsers start at once here, so the first page gets longer than the rest.
+  if (part) { await page.goto(base, { timeout: 40000 }); await groups[part]() } else {
     await setup()
     const state = join(folder, 'state.json')
     await context.storageState({ path: state, indexedDB: true }); await context.close()

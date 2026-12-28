@@ -1,4 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [{ "source": "/next-watcher.apk", "headers": [{ "key": "Content-Type", "value": "application/vnd.android.package-archive" }] }],
   "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/index.html" }]
 }

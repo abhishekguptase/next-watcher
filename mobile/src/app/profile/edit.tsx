@@ -23,14 +23,14 @@ function Form({ me }: { me: Profile }) {
     toast('Profile saved'); router.back()
   }
   return (
-    <Page footer={<Btn wide primary label={busy ? 'Saving' : 'Save profile'} disabled={busy} onPress={() => void save().catch(e => { toastError(e); setBusy(false) })} />}>
+    <Page close title="Edit profile" gap={16} footer={<Btn wide primary label={busy ? 'Saving' : 'Save profile'} disabled={busy} onPress={() => void save().catch(e => { toastError(e); setBusy(false) })} />}>
       <Field label="Name" placeholder="Sam Rivera" maxLength={60} autoComplete="name" value={f.name} onChangeText={set('name')} />
       {session ? <UsernameField mine={me.username} value={f.username} onChange={set('username')} error={error} /> : <T as="small" tone="muted">Create an account to choose a username.</T>}
       <Field label="Location" placeholder="Gurgaon, India" maxLength={80} value={f.location} onChangeText={set('location')} />
       <Field label="Languages" placeholder="English, Hindi" maxLength={160} value={f.languages} onChangeText={set('languages')} />
-      <Field area label="About you" placeholder="The film you'd watch forever, the series you'll never finish" maxLength={240} value={f.bio} onChangeText={set('bio')} />
-      {me.avatar && <Panel title="Profile picture" about="Which part shows when it's cropped."><Chips pad={18} label="Profile picture position" value={near(at.avatarAt)} onChange={v => setAt(s => ({ ...s, avatarAt: Number(v) }))} options={PLACES} /></Panel>}
-      {me.banner && <Panel title="Banner" about="Which part shows when it's cropped."><Chips pad={18} label="Banner position" value={near(at.bannerAt)} onChange={v => setAt(s => ({ ...s, bannerAt: Number(v) }))} options={PLACES} /></Panel>}
+      <Field area label="About you" placeholder="What you love to watch" maxLength={240} value={f.bio} onChangeText={set('bio')} />
+      {me.avatar && <Panel title="Picture position"><Chips pad={18} label="Profile picture position" value={near(at.avatarAt)} onChange={v => setAt(s => ({ ...s, avatarAt: Number(v) }))} options={PLACES} /></Panel>}
+      {me.banner && <Panel title="Banner position"><Chips pad={18} label="Banner position" value={near(at.bannerAt)} onChange={v => setAt(s => ({ ...s, bannerAt: Number(v) }))} options={PLACES} /></Panel>}
     </Page>
   )
 }

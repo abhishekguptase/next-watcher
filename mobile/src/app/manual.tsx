@@ -33,7 +33,7 @@ export default function Manual() {
   }
   const unit = type === 'movie' ? 'movie' : isReading(type) ? 'chapter' : 'episode'
   return (
-    <Page footer={<Btn wide primary label="Add to library" onPress={() => void save().catch(toastError)} />}>
+    <Page close title="Add by hand" gap={16} footer={<Btn wide primary label="Add to library" onPress={() => void save().catch(toastError)} />}>
       <Chips label="Type" value={type} onChange={v => setType(v as MediaType)} options={MEDIA_TYPES.map(t => ({ value: t, label: TYPE_LABEL[t] }))} />
       {field('title', 'Title', 'Paddington in Peru', { maxLength: 300, autoFocus: !f.title })}
       {type !== 'movie' && field('count', isReading(type) ? 'Chapters, if finished' : 'Episodes in each season, if known', isReading(type) ? '120' : '10, 8, 8', { keyboardType: 'numbers-and-punctuation' })}

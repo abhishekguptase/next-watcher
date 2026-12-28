@@ -18,6 +18,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallbackDenylist: [/\.apk$/],
         // The usual font is there offline from the start; the others are kept once chosen.
         globPatterns: ['**/*.{js,css,html}', '**/inter-latin*.woff2', 'icon.svg'],
         runtimeCaching: [{ urlPattern: /\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 20 } } }, {
