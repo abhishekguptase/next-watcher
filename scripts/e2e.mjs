@@ -248,11 +248,11 @@ async function tracking() {
     await page.getByLabel('Your name').fill('Riya'); await page.getByRole('button', { name: 'Save name' }).click(); await visible("Riya's library"); await shot('settings')
     await page.getByRole('link', { name: 'Style, colours and font' }).click(); await page.getByRole('heading', { name: 'Appearance' }).waitFor()
     const now = () => page.evaluate(() => { const { look, palette, font } = document.documentElement.dataset; return `${look} ${palette} ${font}` })
-    assert.equal(await now(), 'classic cream instrument'); assert.ok(await page.getByRole('button', { name: 'Reset' }).isDisabled())
+    assert.equal(await now(), 'classic cream inter'); assert.ok(await page.getByRole('button', { name: 'Reset' }).isDisabled())
     for (const name of ['Glassmorphism', 'Your own', 'Nunito']) await page.getByRole('radio', { name }).check()
     await page.getByLabel('Your colour').fill('150'); assert.equal(await now(), 'glass own nunito'); await shot('appearance', true)
     await page.reload(); await page.getByLabel('Your colour').waitFor(); assert.equal(await now(), 'glass own nunito'); assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--a')), '150')
-    await page.getByRole('button', { name: 'Reset' }).click(); assert.equal(await now(), 'classic cream instrument')
+    await page.getByRole('button', { name: 'Reset' }).click(); assert.equal(await now(), 'classic cream inter')
     await page.getByRole('button', { name: 'Undo' }).click(); assert.equal(await now(), 'glass own nunito'); await page.getByRole('button', { name: 'Reset' }).click(); await go('/settings')
     await page.getByLabel('Your name').fill('Sam Rivera'); await page.getByRole('button', { name: 'Save name' }).click(); await visible("Sam's library")
     await go('/library?rating=9'); await visible('1 title')
@@ -415,6 +415,13 @@ async function accounts() {
       assert.ok(over <= 0, `${p} is ${over}px too wide`)
     }
     await page.getByRole('button', { name: 'More', exact: true }).click(); await page.locator('dialog').getByRole('switch', { name: 'Dark mode' }).waitFor(); await shot('phone-more')
+    await page.keyboard.press('Escape')
+    // On a phone the account menu, and so logging out, hangs from the picture at the top.
+    await page.getByRole('button', { name: /^Account:/ }).click(); await page.locator('#me-menu').getByRole('button', { name: 'Log out' }).waitFor(); await shot('phone-account')
+    const menu = await page.locator('#me-menu').boundingBox()
+    assert.ok(menu.x >= 0 && menu.x + menu.width <= 390 && menu.y >= 0 && menu.y + menu.height <= 844, 'the account menu is cut off')
+    await page.locator('#me-menu').getByRole('link', { name: 'Profile' }).click(); await page.waitForURL(/\/profile$/); await page.locator('main h1').first().waitFor(); await shot('phone-profile')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the profile is too wide')
   })
 }
 const groups = { tracking, discovery, accounts }

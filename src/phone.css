@@ -1,0 +1,288 @@
+/* Phones. Loaded last, so it can lay out again what the other two files drew.
+   A slim bar on top says where you are and holds search and your account; the pages sit under your thumb. */
+.sheet-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) }
+
+@media (max-width: 760px) {
+  :root { --gutter: 1rem; --top: calc(56px + env(safe-area-inset-top)); --foot: calc(64px + env(safe-area-inset-bottom)) }
+  :root, [data-look] { --r-lg: calc(20px * var(--round)) }
+  html { scroll-padding: calc(var(--top) + .5rem) 0 calc(var(--foot) + .5rem) }
+  h1 { font-size: 1.75rem }
+  h2 { font-size: 1.1875rem }
+  /* Words a small screen can do without. Screen readers still get them. */
+  .roomy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  button:has(> .roomy) { position: relative; flex: none; width: var(--hit); padding: 0 }
+
+  /* The two bars */
+  .shell { --side: 0rem; padding: 0 }
+  nav { inset: auto 0 0; width: auto; height: var(--foot); flex-direction: row; align-items: stretch; border: 0; border-top: 1px solid var(--line); padding: 4px .25rem env(safe-area-inset-bottom) }
+  nav .theme, .links a.desktop, .links hr, .find span, kbd, .brand small, .foot .me-who > :not(.avatar) { display: none }
+  .links { display: contents }
+  .links a, nav .mobile { display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; gap: 2px; padding: 0; font-size: var(--t-xs); border-radius: calc(16px * var(--round)) }
+  .links a svg, nav .mobile svg { box-sizing: content-box; padding: 4px 16px; border-radius: min(var(--pill), 14px); transition: background-color .15s }
+  .links a:hover, .links a[aria-current], nav button.mobile:nth-child(n), nav button.mobile:hover:not(:disabled) { background: none; box-shadow: none }
+  [data-look] .links a[aria-current] { box-shadow: none }
+  .links a[aria-current], nav button.mobile[aria-current] { color: var(--ink) }
+  :is(.links a, nav .mobile)[aria-current] svg { background: var(--mark); color: var(--on-mark); fill: none }
+  nav .mobile { color: var(--muted) }
+  .tools { inset: 0 0 auto; height: var(--top); justify-content: end; padding: env(safe-area-inset-top) calc(var(--gutter) + 52px) 0 var(--gutter) }
+  :is([data-look=glass], [data-look=liquid]) .tools { background: color-mix(in srgb, var(--bg) 84%, transparent) }
+  .tools .find { width: var(--hit); padding: 0; justify-content: center; border: 0; color: var(--ink) }
+  .brand { position: fixed; z-index: 1; top: env(safe-area-inset-top); left: var(--gutter); height: 56px; margin: 0; padding: 0; font-size: 1.1875rem }
+  .brand > span { display: grid }
+  .brand img { width: 32px }
+  .foot { position: fixed; z-index: 1; top: env(safe-area-inset-top); right: var(--gutter); display: flex; align-items: center; height: 56px; padding: 0; border: 0 }
+  .foot .me-who, .foot button.me-who { width: var(--hit); min-height: var(--hit); padding: 0; justify-content: center; border-radius: 50%; background: none }
+  .foot .avatar { width: 36px; font-size: 1rem }
+  .foot .me-who:is([aria-current], [data-here]) .avatar { outline: 2px solid var(--on); outline-offset: 2px }
+  .me-menu { inset: calc(var(--top) + 2px) var(--gutter) auto auto; width: 12rem }
+  .toasts { inset: auto .75rem calc(var(--foot) + .75rem) }
+
+  /* What every page shares */
+  .page { padding: calc(var(--top) + .5rem) var(--gutter) calc(var(--foot) + 1.5rem); gap: 1.25rem }
+  .page-head { min-height: 48px; gap: var(--s2) }
+  .page-head .controls { flex-wrap: nowrap; gap: .375rem }
+  .page-head .controls > :is(button, select):not(.icon, :has(> .roomy)) { padding-left: .875rem; font-size: var(--t-sm) }
+  .page-head .inline { max-width: none }
+  .heading { min-height: var(--hit); margin-block: -.375rem }
+  .even > .panel > .heading { align-items: center }
+  .heading > a { display: inline-flex; align-items: center; min-height: var(--hit); padding-left: var(--s4) }
+  .panel, .chart { padding: 1rem; gap: var(--s3) }
+  .duo, .even, .trio { grid-template-columns: minmax(0, 1fr); gap: 1.25rem }
+  .even { gap: var(--s3) }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter) }
+  .chips:not(.tabs) button { padding-inline: .9375rem; font-size: var(--t-sm) }
+  .tabs { gap: 0 1.375rem }
+  .panel .chips { margin-inline: -1rem; padding-inline: 1rem }
+  .empty { padding: 1.5rem 1.25rem }
+  .empty h2 { font-size: 1.5rem }
+
+  /* Posters: three across, and the button on them small to look at but full size to press */
+  .poster-blank { font-size: 1.0625rem }
+  .shelf-section { gap: var(--s2) }
+  .shelf-section .heading { justify-content: space-between }
+  .arrows { display: none }
+  .shelf { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; grid-auto-columns: 7.75rem; gap: 0 var(--s3) }
+  .shelf > * { scroll-snap-align: start }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 1.125rem var(--s3) }
+  .grid > * { padding-bottom: 0 }
+  .shelf { grid-template-rows: auto }
+  :is(.grid, .shelf) :is(.addable, .card, button.card, .loved) { grid-row: auto; grid-template-rows: none; align-content: start }
+  :is(.grid, .shelf) .addable > .card { grid-area: 1 / 1 }
+  .card .poster { margin-bottom: .5rem }
+  .card strong { font-size: .875rem; line-height: 1.3 }
+  .card .muted { font-size: var(--t-xs) }
+  .card-meta { gap: 2px }
+  .stars { gap: 1px }
+  .stars svg { width: 10px }
+  .addable > .icon { position: relative; place-self: start end; width: 34px; min-height: 34px; margin: calc(150% - 40px) 6px 0 0 }
+  .addable > .icon::after { content: ''; position: absolute; width: 44px; height: 44px }
+  .addable > .icon svg { width: 17px }
+  .addable > .icon.hide { width: 28px; min-height: 28px; margin: 6px 6px 0 0 }
+  .addable:has(> .mark) .poster > .meter { right: 48px }
+  .loved > .heart { top: 6px; right: 6px; width: 34px; min-height: 34px }
+  .loved > .heart::after { content: ''; position: absolute; width: 44px; height: 44px }
+  .loved > .heart svg { width: 16px }
+
+  /* Home: what you're in the middle of, small enough to leave room for the rest */
+  .hello { gap: var(--s3) }
+  .hello h1 { font-size: 1.5rem }
+  .hello p { margin-top: 0; font-size: var(--t-sm) }
+  .hello button { padding-inline: .875rem; font-size: var(--t-sm) }
+  .home { gap: 1.25rem }
+  .hero { grid-template: minmax(0, 1fr) auto minmax(0, 1fr) auto / minmax(0, 1fr) 9.5rem; gap: .375rem var(--s2); height: auto; padding: 1rem }
+  .hero-text { display: contents }
+  .hero-text > * { grid-column: 1 }
+  .hero h2 { grid-row: 1; align-self: end; font-size: 1.625rem; line-height: 1.08 }
+  .next { grid-row: 2; font-size: 1rem }
+  .hero .amount { grid-row: 3; padding-right: var(--s3); align-self: start; flex-wrap: wrap; gap: .375rem }
+  .hero .amount .meter { flex: 1 1 100%; height: 6px }
+  .blurb { display: none }
+  .hero .fan { --card: 5.75rem; grid-area: 1 / 2 / 4 / 3; height: 11rem }
+  .hero .controls { grid-area: 4 / 1 / 5 / -1; display: grid }
+  .hero .controls:has(.primary) a { display: none }
+  .hero .controls > * { min-height: 48px }
+  .mini span { height: 3rem }
+  .panel[aria-label='Your week'] { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s3) var(--s5) }
+  .panel[aria-label='Your week'] > :is(.heading, .goal, .goal-form) { grid-column: 1 / -1 }
+  .big { font-size: 1.625rem; max-width: 7rem }
+  .mini { gap: .25rem }
+  .memory { padding: .875rem; gap: var(--s4) }
+  .welcome { grid-template-columns: minmax(0, 1fr) }
+  .welcome .fan { --card: 5.5rem; height: 13rem; order: -1; padding-top: 1rem }
+
+  /* Library: search and one button. Sorting, favourites and the view wait behind it. */
+  .toolbar .search { flex: 1 1 0 }
+  .toolbar:has(> .chips) .search { flex: 1 1 100% }
+  .toolbar:has(> [data-open]) .search { flex-basis: calc(100% - 7rem) }
+  .search input:not([type=checkbox]) { padding-left: 2.75rem }
+  .toolbar:not(:has(> [data-open])) > :is(.sort, .heart, .switch) { display: none }
+  .filter-toggle { order: 1; width: var(--hit); padding: 0 }
+  .filter-toggle:has(.n) { width: auto; padding-inline: .75rem }
+  .filter-toggle > span:not(.n) { display: none }
+  .toolbar > :is(.sort, .heart, .switch) { order: 2 }
+  .toolbar .sort { flex: 1 1 calc(100% - 9.5rem); min-width: 0; font-size: var(--t-sm) }
+  .filter-panel { order: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); padding: 1rem; margin: 0 }
+  .count { min-height: 0; margin-block: -.375rem }
+  .count .link { min-height: var(--hit); margin-block: -.75rem }
+  .ledger li { grid-template-columns: minmax(0, 1fr) var(--hit); gap: 0 var(--s3) }
+  .ledger li > select { grid-column: 1; margin-left: 60px; width: auto; font-size: var(--t-sm) }
+  .ledger .where { display: none }
+  .ledger .mark { grid-column: 2; grid-row: 1 }
+
+  /* For you */
+  .lead { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s2) var(--s4); padding: 1rem; align-items: start }
+  .lead > div:last-child { display: contents }
+  .lead .poster { grid-row: 1 / span 3 }
+  .lead h2 { font-size: 1.625rem }
+  .lead .description { display: none }
+  .lead .controls { grid-column: 1 / -1; flex-wrap: nowrap; margin: var(--s2) 0 0 }
+  .lead .controls > * { padding-inline: .75rem; font-size: var(--t-sm) }
+  .lead .controls > .primary { flex: 1 }
+  .lead .controls svg { display: none }
+  .genre-pick { grid-template-columns: minmax(0, 1fr) }
+
+  /* A title: poster and name side by side, then everything else at full width */
+  .title-page { gap: var(--s3) }
+  .title-band { grid-template: auto auto auto auto minmax(0, 1fr) auto auto auto / 6.75rem minmax(0, 1fr); gap: var(--s2) var(--s4); padding: .75rem 1rem 1rem }
+  .band-bar { grid-area: 1 / 1 / 2 / -1; gap: .375rem }
+  .title-band > .poster { grid-area: 2 / 1 / 6 / 2 }
+  .title-head { display: contents }
+  .title-head > :is(h1, p) { grid-column: 2 }
+  .title-head h1 { grid-row: 2; font-size: 1.625rem; line-height: 1.08 }
+  .title-head > p { grid-row: 4; font-size: var(--t-sm) }
+  .title-head > p.muted { grid-row: 3 }
+  .title-head > p.genres { grid-area: 6 / 1 / 7 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: var(--s1) -1rem 0; padding: 1px 1rem }
+  .genres a { flex: none; padding-block: .4375rem }
+  .about { grid-area: 7 / 1 / 8 / -1; font-size: .9375rem }
+  .about .link { min-height: var(--hit); margin-block: -.375rem }
+  .title-band .controls { grid-area: 8 / 1 / 9 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .title-band .controls > .primary { grid-column: 1 / -1 }
+  .title-band select { min-width: 0; width: 100% }
+  .progress .controls { flex-wrap: nowrap }
+  .progress .controls > .primary { flex: 1; min-width: 0 }
+  .rating { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .375rem }
+  .rating button { min-height: 44px }
+
+  /* Collections as rows, so a screen holds five rather than two */
+  .collections { gap: var(--s3) }
+  .collection { grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center }
+  .cover { height: 7.5rem }
+  .cover .fan { --card: 3.875rem; padding-top: .375rem }
+  .cover.bare { font-size: var(--t-xs) }
+  .tile-text { gap: .25rem; padding: .75rem 1rem }
+  .tile-text strong { font-size: 1.0625rem }
+  .ideas { grid-template-columns: minmax(0, 1fr); gap: var(--s2) }
+  .collection-band, .collection-band.favourites { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) 8.75rem; gap: var(--s3) var(--s2); padding: 1rem; min-height: 0 }
+  .collection-band.favourites { grid-template-rows: minmax(0, 1fr) auto auto }
+  .collection-band .fan { --card: 5.25rem; grid-area: 1 / 2 / 3 / 3; height: 9.5rem }
+  .collection-band.favourites .fan { grid-area: 1 / 2 / 2 / 3 }
+  .collection-band .band-bar { grid-area: 1 / 1 }
+  .collection-head { align-content: center }
+  .collection-head h1 { font-size: 1.75rem }
+  .collection-head p { font-size: var(--t-sm) }
+  .collection-band > :is(.amount, .controls, .band-facts) { grid-column: 1 / -1 }
+  .collection-band .amount { flex-wrap: wrap; gap: var(--s2) }
+  .collection-band .amount .meter { flex: 1 1 100%; height: 6px }
+  .collection-band .controls > .primary { flex: 1 }
+  .band-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--s3) }
+  .band-facts dd { font-size: 1.25rem }
+
+  /* History: one running list, with the day held at the top while you pass through it */
+  .diary.split { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none }
+  .diary .date { position: sticky; top: var(--top); z-index: 1; gap: var(--s3); min-height: var(--hit); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line) }
+  .date span { font-size: 1.5rem }
+  .date > span + span { flex: 1; display: flex; justify-content: space-between; align-items: baseline; font-size: .9375rem }
+  .diary .agenda { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: var(--s1) }
+  .diary .agenda a { grid-template-columns: 34px minmax(0, 1fr); gap: 0 var(--s3) }
+
+  /* Calendar */
+  .month { gap: 4px }
+  .month .day { aspect-ratio: 1 / 1.12; border-radius: calc(10px * var(--round)) }
+  .month .day:not(.blank) ~ .blank { display: none }
+  .day .num { top: 3px; left: 3px; min-width: 22px; height: 22px; font-size: var(--t-xs) }
+  .calendar { grid-template-columns: minmax(0, 1fr); gap: var(--s4) }
+  .calendar > aside { height: auto; min-height: 0; overflow: visible }
+  .page-head .today:disabled, .page-head:has(.today:enabled) .dates { display: none }
+
+  /* Dashboard */
+  .facts { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s4) var(--s3) }
+  .facts > div { grid-column: span 2; gap: .25rem; padding-left: .625rem; border-left-width: 3px }
+  .facts > div:nth-child(-n + 2) { grid-column: span 3 }
+  .facts dd { font-size: 1.375rem }
+  .facts dt, .facts dd.versus { font-size: var(--t-xs) }
+  .board { gap: var(--s3) }
+  .board > :nth-child(n), .board > .panel, .board > .chart { grid-column: 1 / -1 }
+  .board .agenda { grid-template-columns: minmax(0, 1fr) }
+  .plot { --plot: 9.5rem }
+  .column .track { height: 6.5rem }
+  .weeks { grid-auto-columns: 14px }
+  .stack-col .tick, .column .tick { font-size: var(--t-xs) }
+  .stacks:has(> :nth-child(12)):not(:has(> :nth-child(13))) .stack-col:nth-child(even) .tick, .columns:has(> :nth-child(12)) .column:nth-child(even) .tick { visibility: hidden }
+
+  /* Profile */
+  .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) }
+  .banner { height: 8.5rem }
+  .me-cover .banner, label.me-cover .banner { height: 9.5rem }
+  .me-body { grid-template-columns: minmax(0, 1fr) auto; padding: 0 1rem 1rem; gap: var(--s3) }
+  .me-photo { justify-self: start; margin-top: -3rem }
+  .me-photo .avatar { width: 6rem; font-size: 2.5rem }
+  .me-body > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; padding: 0 }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .stats > div { justify-content: start; padding: .75rem 1rem }
+  .stats > div:nth-child(3) { border-left: 0 }
+  .stats > div:nth-child(n + 3) { border-top: 1px solid var(--line) }
+  .details > div { grid-template-columns: 8rem minmax(0, 1fr); gap: var(--s3) }
+  .kinds li { grid-template-columns: auto minmax(0, 1fr) 8.5rem }
+
+  /* Settings and Appearance */
+  .panel .inline { max-width: none }
+  .tiles.palettes, .tiles.fonts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2) }
+  .tiles:not(.palettes, .fonts) { gap: var(--s2) }
+  .sample { height: 5.5rem }
+  .sample > span { padding: 10px; gap: 5px }
+  .sample b { height: 16px }
+  .swatch, .letters { height: 3.5rem }
+  .letters { font-size: 1.625rem }
+  .tile { padding: .3125rem .3125rem .5rem }
+  :is(.palettes, .fonts) .tile-name { padding: 0; text-align: center; font-size: var(--t-xs) }
+  .fonts .tile-name small { display: none }
+
+  /* Dialogs rise from the bottom edge; quick find takes the whole screen */
+  dialog { margin: auto 0 0; width: 100%; max-width: none; max-height: 90dvh; border-radius: calc(24px * var(--round)) calc(24px * var(--round)) 0 0 }
+  dialog[open] { animation: sheet .26s var(--ease) }
+  dialog[open]::backdrop { animation: dim .26s }
+  .picker-dialog, .finder { width: 100% }
+  .picker-dialog { height: 90dvh }
+  .picks { max-height: none }
+  .dialog-body { padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); gap: var(--s4) }
+  .dialog-body > header h2 { font-size: 1.375rem }
+  .dialog-body footer > * { flex: 1 1 auto; min-height: 48px }
+  .preview { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s4) }
+  .pick { grid-template-columns: 6rem minmax(0, 1fr); gap: var(--s4); padding: 1rem }
+  .pick h3 { font-size: 1.5rem }
+  .finder { margin: 0; height: 100dvh; max-height: none; border-radius: 0 }
+  .finder .dialog-body { padding-top: calc(.75rem + env(safe-area-inset-top)) }
+  .finder .chips { margin-inline: -1rem; padding-inline: 1rem }
+  .sheet-links > :is(a, button.theme-row) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); min-height: 84px; padding: .5rem; border-radius: var(--r-lg); background: var(--btn); color: var(--ink); font-size: var(--t-sm); font-weight: 600; text-decoration: none }
+  .sheet-links > :is([aria-current], [aria-checked=true]):nth-child(n) { background: var(--mark); color: var(--on-mark) }
+  .sheet-links .knob { display: none }
+}
+@media (max-width: 460px) {
+  .fields { grid-template-columns: minmax(0, 1fr) }
+  .found li:has(.pair) { flex-wrap: wrap; padding-bottom: .5rem }
+  .found .entry { flex: 1 1 100% }
+  .pair { margin-left: 60px; flex: 1 }
+  .pair button { flex: 1 }
+}
+/* The narrowest phones */
+@media (max-width: 350px) {
+  .hero { grid-template-columns: minmax(0, 1fr) 7.5rem }
+  .hero .fan { --card: 4.75rem }
+  .lead .controls > * { padding-inline: .5rem }
+  .page-head .controls > :is(button, select):not(.icon, :has(> .roomy)) { padding-inline: .75rem }
+  .collection { grid-template-columns: 7rem minmax(0, 1fr) }
+  .tiles.palettes, .tiles.fonts { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@keyframes sheet { from { translate: 0 100% } }
+@keyframes dim { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { dialog[open], dialog[open]::backdrop { animation: none } }

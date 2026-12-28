@@ -92,8 +92,8 @@ export function Discover() {
   if (genre && !liked.includes(genre)) liked.unshift(genre)
   return (
     <>
-      <PageHead title="For you"><button className="primary" onClick={() => setDialog('pick')}><Shuffle size={18} /> Pick something for me</button>
-        <button onClick={() => setDialog('manual')}><Plus size={18} /> Add by hand</button></PageHead>
+      <PageHead title="For you"><button className="primary" onClick={() => setDialog('pick')}><Shuffle size={18} /> <span>Pick<span className="roomy"> something for me</span></span></button>
+        <button title="Add by hand" onClick={() => setDialog('manual')}><Plus size={18} /> <span className="roomy">Add by hand</span></button></PageHead>
       <div className="toolbar">
         <label className="search"><Search size={20} /><input type="search" placeholder="Search for anything to add"
           aria-label="Search for titles to add" value={term} onChange={e => set('q', e.target.value)} /></label>

@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Loading, Notices, PageHead, Poster, toast } from '../components/ui'
-import { useItems, useReleases } from '../lib/hooks'
+import { PHONE, useItems, useReleases } from '../lib/hooks'
 import { dayKey, dayLabel } from '../lib/labels'
 import { dayStart, refreshReleases } from '../lib/releases'
 
@@ -33,9 +33,9 @@ export function Calendar() {
   }
   return (
     <>
-      <PageHead title={month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}>
-          <button onClick={refresh} disabled={busy}><RefreshCw size={16} /> Check for dates</button>
-          <button disabled={m === today.getMonth() && y === today.getFullYear()} onClick={() => { setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setDay(undefined) }}>Today</button>
+      <PageHead title={month.toLocaleDateString(undefined, { month: matchMedia(PHONE).matches ? 'short' : 'long', year: 'numeric' })}>
+          <button className="dates" title="Check for dates" onClick={refresh} disabled={busy}><RefreshCw size={16} /> <span className="roomy">Check for dates</span></button>
+          <button className="today" disabled={m === today.getMonth() && y === today.getFullYear()} onClick={() => { setMonth(new Date(today.getFullYear(), today.getMonth(), 1)); setDay(undefined) }}>Today</button>
           <button className="icon" aria-label="Previous month" onClick={() => move(-1)}><ChevronLeft size={20} /></button>
           <button className="icon" aria-label="Next month" onClick={() => move(1)}><ChevronRight size={20} /></button>
       </PageHead>

@@ -10,11 +10,11 @@ export const LOOKS = [
   ['clay', 'Claymorphism', 'Rounded, puffy and playful'],
 ] as const
 export const PALETTES = [['cream', 'Blue and cream'], ['sage', 'Sage'], ['rose', 'Rose'], ['lavender', 'Lavender'], ['terracotta', 'Terracotta'], ['ocean', 'Ocean'], ['graphite', 'Graphite'], ['own', 'Your own']] as const
-export const FONTS = [['instrument', 'Instrument', 'Clean and modern'], ['nunito', 'Nunito', 'Rounded and friendly'], ['grotesk', 'Space Grotesk', 'Sharp and technical'],
+export const FONTS = [['inter', 'Inter', 'Clean and modern'], ['nunito', 'Nunito', 'Rounded and friendly'], ['grotesk', 'Space Grotesk', 'Sharp and technical'],
   ['lora', 'Lora', 'Elegant headings'], ['literata', 'Literata', 'Like a good book'], ['mono', 'JetBrains Mono', 'Typewriter'], ['system', 'System', "Your device's own"]] as const
 
 export interface Looks { look: string; palette: string; hue: number; font: string }
-export const PLAIN: Looks = { look: 'classic', palette: 'cream', hue: 330, font: 'instrument' }
+export const PLAIN: Looks = { look: 'classic', palette: 'cream', hue: 330, font: 'inter' }
 
 /** Whatever was stored, as choices that still exist. */
 export function knownLooks(s: Partial<Looks>): Looks {

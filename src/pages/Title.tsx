@@ -48,7 +48,7 @@ function Progress({ item }: { item: Item }) {
       <div className="controls">
         {canAdvance(item) && <button className="primary" onClick={() => void advance(item)}>
           <Check size={20} /> Mark {unitLabel(item, item.progress + 1)} {reading ? 'read' : 'watched'}</button>}
-        <button disabled={!item.progress} onClick={() => save(item.progress - 1)}><Minus size={18} /> Go back one</button>
+        <button disabled={!item.progress} onClick={() => save(item.progress - 1)}><Minus size={18} /> <span className="roomy">Go back one</span></button>
       </div>
       {item.seasons && item.seasons.length > 1 && <Chips label="Season" value={String(viewing)} onChange={v => setViewing(Number(v))}
         options={item.seasons.map((_, i) => ({ value: String(i + 1), label: `Season ${i + 1}` }))} />}

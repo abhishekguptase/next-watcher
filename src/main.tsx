@@ -1,4 +1,4 @@
-import '@fontsource-variable/instrument-sans/wdth.css'
+import '@fontsource-variable/inter'
 import '@fontsource-variable/nunito'
 import '@fontsource-variable/lora'
 import '@fontsource-variable/space-grotesk'
@@ -6,6 +6,7 @@ import '@fontsource-variable/literata'
 import '@fontsource-variable/jetbrains-mono'
 import './styles.css'
 import './looks.css'
+import './phone.css'
 import { App as NativeApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { CalendarDays, ChartNoAxesCombined, ChevronsUpDown, CircleUserRound, Compass, GalleryVerticalEnd, Heart, History as Past, House, LibraryBig, LogOut, Menu, Search, Settings as Cog, UserRound } from 'lucide-react'
@@ -36,7 +37,7 @@ import { Settings } from './pages/Settings'
 import { Title } from './pages/Title'
 
 /** Down the side on wide screens. Phones show the ones with a true at the end, and keep the rest behind More. */
-const MAIN = [['/', 'Home', House, true], ['/library', 'Library', LibraryBig, true], ['/discover', 'For you', Compass, false], ['/calendar', 'Calendar', CalendarDays, true],
+const MAIN = [['/', 'Home', House, true], ['/library', 'Library', LibraryBig, true], ['/discover', 'For you', Compass, true], ['/calendar', 'Calendar', CalendarDays, true],
   ['/collections', 'Collections', GalleryVerticalEnd, false], ['/favourites', 'Favourites', Heart, false], ['/dashboard', 'Dashboard', ChartNoAxesCombined, false]] as const
 /** Under a line in the sidebar. */
 const MINE = [['/history', 'History', Past, false], ['/settings', 'Settings', Cog, false]] as const
@@ -137,19 +138,13 @@ function Shell() {
         <small>{cloud.session && (cloud.error || cloud.noProfiles) ? 'Not fully saved' : me?.username ? `@${me.username}` : cloud.session ? 'Logged in' : 'This device only'}</small></span></>
   const who = guest ? <Link to="/login" state={{ from: '/profile' }} className="me-who" title="Log in or sign up to view your profile"><span className="avatar" aria-hidden="true"><CircleUserRound size={24} /></span>
     <span><strong>Log in / Sign up</strong><small>To view your profile</small></span></Link> : <Link to="/profile" className="me-who" aria-current={pathname === '/profile' ? 'page' : undefined} aria-label={`Profile: ${me?.name || me?.username || 'add your name'}`}>{face}</Link>
-  const door = cloud.session && <button aria-label="Log out" title="Log out" onClick={() => dispatchEvent(new Event(LEAVE))}><LogOut size={18} /> <span>Log out</span></button>
   // At the foot of the sidebar, someone logged in gets a small menu. The browser closes it on Escape or a click elsewhere.
   const shut = () => menu.current?.hidePopover()
   const foot = cloud.session ? <>
-    <button className="me-who" popoverTarget="me-menu" aria-label={`Account: ${me?.name || me?.username || 'you'}`}>{face}<ChevronsUpDown size={16} aria-hidden="true" /></button>
+    <button className="me-who" popoverTarget="me-menu" data-here={pathname === '/profile' || undefined} aria-label={`Account: ${me?.name || me?.username || 'you'}`}>{face}<ChevronsUpDown size={16} aria-hidden="true" /></button>
     <div id="me-menu" className="me-menu" popover="auto" ref={menu}>
       <Link to="/profile" onClick={shut} aria-current={pathname === '/profile' ? 'page' : undefined}><UserRound size={18} /> Profile</Link>
       <button onClick={() => { shut(); dispatchEvent(new Event(LEAVE)) }}><LogOut size={18} /> Log out</button></div></> : who
-  const account = (
-    <section className="me" aria-label="Your profile">{who}
-      {!guest && <div><Link to="/profile" aria-current={pathname === '/profile' ? 'page' : undefined}><UserRound size={18} /> <span>Profile</span></Link>{door}</div>}
-    </section>
-  )
   return (
     <div className="shell">
       <button className="skip" onClick={() => main.current?.focus()}>Skip to content</button>
@@ -159,7 +154,7 @@ function Shell() {
         <section className="foot" aria-label="Your account">{foot}</section>
         <div className="tools"><button className="find" aria-label="Find or add a title" onClick={() => setFinding(true)}><Search size={20} /> <span>Find or add</span> <kbd aria-hidden="true">/</kbd></button>
           <ThemeToggle /></div>
-        <button className="mobile" aria-current={pathname === '/profile' || EXTRA.some(([to]) => here(to)) ? 'page' : undefined} onClick={() => setMore(true)}>
+        <button className="mobile" aria-current={EXTRA.some(([to]) => here(to)) ? 'page' : undefined} onClick={() => setMore(true)}>
           <Menu size={20} /> <span>More</span></button>
       </nav>
       <main ref={main} tabIndex={-1}><div className="page">
@@ -183,7 +178,7 @@ function Shell() {
           <Route path="*" element={<><PageHead title="Page not found" /><Empty title="There's nothing at this address"><Link className="button primary" to="/">Go home</Link></Empty></>} />
         </Routes>
       </div></main>
-      {more && <Dialog title="More" onClose={() => setMore(false)}>{account}<div className="more">{EXTRA.map(l => link(l))}<ThemeToggle wide /></div></Dialog>}
+      {more && <Dialog title="More" onClose={() => setMore(false)}><div className="sheet-links">{EXTRA.map(l => link(l))}<ThemeToggle wide /></div></Dialog>}
       {finding && <Finder onClose={() => setFinding(false)} />}
       {leaving !== undefined && <Confirm title="Log out?" action="Log out" danger={!!leaving} onClose={() => setLeaving(undefined)}
         onConfirm={async () => { await logOut(); forgetGuest(); setLeaving(undefined); nav('/login', { replace: true }); toast('Logged out') }}>

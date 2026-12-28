@@ -38,14 +38,14 @@ html:not([data-palette=cream]) .login-art[data-on] { --sky: oklch(.52 var(--ac) 
 html:not([data-palette=cream]) .login-art:is([data-on=series], [data-on=anime], [data-on=manhwa]) { --sky: oklch(.45 var(--ac) calc(var(--a) + 22)); --deep: oklch(.25 calc(var(--ac) * .6) calc(var(--a) + 10)) }
 
 /* ---- Fonts ---- 
-   Only Instrument has a condensed width, so the others' headings are scaled down to take up the same room. */
-[data-font] { --text: 'Instrument Sans Variable', system-ui, sans-serif; --head: var(--text); --head-size: none; --text-size: none }
-[data-font=nunito] { --text: 'Nunito Variable', system-ui, sans-serif; --head-size: .43 }
+   These differ in how large they look at one size, so each is scaled to take up about the same room. */
+[data-font] { --text: 'Inter Variable', system-ui, sans-serif; --head: var(--text); --head-size: .48; --text-size: .52 }
+[data-font=nunito] { --text: 'Nunito Variable', system-ui, sans-serif; --head-size: .43; --text-size: none }
 [data-font=grotesk] { --text: 'Space Grotesk Variable', system-ui, sans-serif; --head-size: .42; --text-size: .47 }
 [data-font=lora] { --head: 'Lora Variable', Georgia, serif; --head-size: .42 }
 [data-font=literata] { --text: 'Literata Variable', Georgia, serif; --head-size: .42; --text-size: .47 }
 [data-font=mono] { --text: 'JetBrains Mono Variable', ui-monospace, monospace; --head-size: .4; --text-size: .45 }
-[data-font=system] { --text: system-ui, sans-serif; --head-size: .45 }
+[data-font=system] { --text: system-ui, sans-serif; --head-size: .45; --text-size: none }
 
 /* ---- Styles: the tokens ---- */
 :root, [data-look] {
@@ -147,7 +147,6 @@ html:not([data-look=classic]) .login-box { border: var(--card-line); box-shadow:
 @media (max-width: 760px) {
   /* Posters scroll under this bar, so it lets less through */
   :is([data-look=glass], [data-look=liquid]) nav { background: color-mix(in srgb, var(--sunk) 86%, transparent) }
-  :root, [data-look] { --r-lg: calc(20px * var(--round)) }
 }
 [data-look=minimal] :is(h1, h2, .big) { font-weight: 550 }
 :is([data-look=glass], [data-look=liquid]) :is(.panel, .chart, .collection, .empty) { --raised: color-mix(in srgb, var(--surface) 70%, transparent); --btn: color-mix(in srgb, var(--surface) 75%, transparent) }

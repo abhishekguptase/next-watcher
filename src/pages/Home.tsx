@@ -123,7 +123,7 @@ export function Home() {
       <header className="hello">
         <div><h1>{greeting()}{me.name && `, ${me.name.split(' ')[0]}`}</h1>
           <p>{headline(releases, byId, streaks(events, now).current, current.filter(canAdvance).length)}</p></div>
-        <button onClick={() => setPicking(true)}><Shuffle size={18} /> Pick something for me</button>
+        <button onClick={() => setPicking(true)}><Shuffle size={18} /> <span>Pick<span className="roomy"> something for me</span></span></button>
       </header>
       <div className="home">
         {current.length ? <Stage items={current.slice(0, 3)} soon={soon} /> : <Empty title="Nothing on the go">

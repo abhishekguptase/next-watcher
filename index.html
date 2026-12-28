@@ -13,7 +13,7 @@
       try {
         var s = JSON.parse(localStorage.getItem('nexus.settings') || '{}'), d = document.documentElement
         d.dataset.theme = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
-        d.dataset.look = s.look || 'classic'; d.dataset.palette = s.palette || 'cream'; d.dataset.font = s.font || 'instrument'
+        d.dataset.look = s.look || 'classic'; d.dataset.palette = s.palette || 'cream'; d.dataset.font = !s.font || s.font === 'instrument' ? 'inter' : s.font // Instrument was the first default
         if (s.palette === 'own') d.style.setProperty('--a', s.hue)
       } catch (e) {}
     </script>

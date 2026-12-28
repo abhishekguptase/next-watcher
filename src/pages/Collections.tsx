@@ -95,7 +95,7 @@ export function CollectionPage() {
   const fan = inside.slice(0, 3)
   // A filter with nothing behind it any more gives way to everything.
   const shown = (show === 'todo' ? todo : show === 'done' ? done : inside), list = shown.length ? shown : inside
-  const tools = <><button onClick={() => setDialog('edit')}><Pencil size={16} /> Edit</button>
+  const tools = <><button title="Edit collection" onClick={() => setDialog('edit')}><Pencil size={16} /> <span className="roomy">Edit</span></button>
     <button className="icon danger" aria-label="Delete collection" title="Delete collection" onClick={() => setDialog('delete')}><Trash2 size={18} /></button></>
   return (
     <>

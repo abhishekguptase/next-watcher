@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Chips, Empty, Loading, PageHead, Poster, toast } from '../components/ui'
-import { useEvents, useItems } from '../lib/hooks'
+import { PHONE, useEvents, useItems } from '../lib/hooks'
 import { dayKey, dayLabel, duration, eventLabel } from '../lib/labels'
 import { isReading } from '../lib/progress'
 import { setEventDeleted } from '../lib/store'
@@ -18,7 +18,7 @@ const dayName = (t: number) => {
 export function History() {
   const events = useEvents()
   const items = useItems()
-  const [limit, setLimit] = useState(100)
+  const [limit, setLimit] = useState(() => matchMedia(PHONE).matches ? 40 : 100)
   const [show, setShow] = useState('')
   if (!events || !items) return <Loading />
   const byId = new Map(items.map(i => [i.id, i]))

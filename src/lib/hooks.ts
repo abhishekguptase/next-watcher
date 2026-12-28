@@ -4,6 +4,9 @@ import { db } from './db'
 import { dayStart, localReleases } from './releases'
 import type { Release } from './types'
 
+/** Where the phone layout in phone.css takes over. */
+export const PHONE = '(max-width: 760px)'
+
 export const useItems = () => useLiveQuery(() => db.items.filter(i => !i.deleted).toArray())
 export const useItem = (id: string) =>
   useLiveQuery(async () => { const i = await db.items.get(id); return i && !i.deleted ? i : null }, [id])

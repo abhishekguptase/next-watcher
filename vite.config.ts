@@ -18,7 +18,7 @@ export default defineConfig({
       },
       workbox: {
         // The usual font is there offline from the start; the others are kept once chosen.
-        globPatterns: ['**/*.{js,css,html}', '**/instrument-*.woff2', 'icon.svg'],
+        globPatterns: ['**/*.{js,css,html}', '**/inter-latin*.woff2', 'icon.svg'],
         runtimeCaching: [{ urlPattern: /\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'fonts', expiration: { maxEntries: 20 } } }, {
           urlPattern: /^https:\/\/(image\.tmdb\.org|static\.tvmaze\.com|s4\.anilist\.co)\//,
           handler: 'CacheFirst',
