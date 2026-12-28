@@ -116,7 +116,7 @@ export function Login() {
     <main className="login" tabIndex={-1}>
       <AuthArt />
       <div className="login-form"><div className="login-box">
-        <div className="login-top"><div className="login-brand"><img src="./icon.svg" alt="" /> <Wordmark /></div>
+        <div className="login-top"><div className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></div>
           {supabase && mode !== 'recover' && <div className="login-tabs" role="tablist" aria-label="Log in or sign up">
             <button type="button" role="tab" aria-selected={mode !== 'up'} onClick={() => go('in')}>Log in</button>
             <button type="button" role="tab" aria-selected={mode === 'up'} onClick={() => go('up')}>Sign up</button></div>}</div>

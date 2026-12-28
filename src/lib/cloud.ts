@@ -169,7 +169,8 @@ export async function usernameFree(name: string): Promise<boolean | undefined> {
   return error ? undefined : data as boolean
 }
 
-export const returnTo = () => location.origin + location.pathname
+/** Where links in emails lead: always the front page, which is the address Supabase is told to allow. */
+export const returnTo = () => `${location.origin}/`
 /** True when the person still has to confirm their email. */
 export async function signUp(p: { email: string; password: string; username: string; name: string }) {
   const { data, error } = await supabase!.auth.signUp({ email: p.email, password: p.password,

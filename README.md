@@ -54,7 +54,9 @@ The app ID is `app.nextwatcher.library`; change it in `capacitor.config.ts` and 
 
 ## Hosting the web app
 
-Upload `dist/` to any static host. Pages use `#/` addresses, so no redirect rules are needed.
+Import the repository in [Vercel](https://vercel.com) and add the values from `.env` as environment variables. Pages have normal addresses such as
+`/library`, so the host must answer them all with `index.html`; `vercel.json` tells Vercel to. On another host, upload `dist/`, turn on its
+single-page app (or rewrite) setting, and serve it from the root of a domain.
 
 ## Good to know
 

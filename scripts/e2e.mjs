@@ -65,7 +65,8 @@ const problems = []
 page.on('pageerror', e => problems.push(`page error: ${e.message}`))
 page.on('console', m => m.type() === 'error' && !/status of (400|409)/.test(m.text()) && // the refusals tested on purpose
   problems.push(`console: ${m.text()}`))
-const go = p => page.goto(`${base}#${p}`)
+/** Moves within the running app, as a link would; the first visit loads it. */
+const go = async p => page.url().startsWith(base) ? void await page.evaluate(p => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')) }, p) : void await page.goto(base + p.slice(1))
 const shot = async (name, full = false) => shots && (await page.waitForTimeout(700), await page.screenshot({ path: `${shots}/${name}.png`, fullPage: full }))
 const visible = t => page.getByText(t).first().waitFor()
 /** You, at the foot of the menu. */
@@ -207,7 +208,7 @@ async function tracking() {
   })
   await step('writing is kept when you leave without clicking away', async () => {
     await page.getByLabel('Notes').pressSequentially('Dana recommended it')
-    await page.evaluate(() => { location.hash = '#/history' })
+    await go('/history')
     await page.locator('.split').first().waitFor(); await page.goBack()
     await page.getByLabel('Notes').waitFor(); await page.waitForTimeout(300)
     assert.equal(await page.getByLabel('Notes').inputValue(), 'Dana recommended it')
@@ -306,6 +307,13 @@ async function tracking() {
   })
 }
 async function discovery() {
+  await step('pages have addresses of their own, and old # links still work', async () => {
+    await page.goto(`${base}calendar`); await page.locator('nav .links a[aria-current]', { hasText: 'Calendar' }).waitFor()
+    await page.goto(`${base}#/library?type=anime`); await page.waitForURL(`${base}library?type=anime`); await page.locator('main a[href^="/title/"]').first().click()
+    await page.waitForURL(/\/title\//); await page.reload(); await page.locator('.title-head h1').waitFor()
+    assert.ok(await page.locator('.brand img').evaluate(i => i.complete && i.naturalWidth > 0), 'the logo is missing')
+    await go('/'); await page.evaluate(() => { location.hash = '#/history' }); await page.waitForURL(`${base}history`)
+  })
   await step('recommendations', async () => { 
     await go('/discover'); await page.locator('button.card').nth(8).waitFor(); await page.locator('button:enabled', { hasText: 'Refresh' }).waitFor({ timeout: 20000 }); await shot('discover', true)
     const name = await page.locator('.lead h2').textContent()

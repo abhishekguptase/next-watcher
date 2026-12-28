@@ -870,7 +870,7 @@ thead th { font-weight: 600 }
   .links a:hover:not([aria-current]) { background: none }
   nav .mobile[aria-current] { background: var(--mark); color: var(--on-mark) }
   .tools .find { order: 2; flex: none; justify-content: center; border: 0; padding: 0; width: 56px; min-height: 52px; margin-inline: .375rem; background: var(--accent); color: var(--on-accent); border-radius: calc(18px * var(--round)) }
-  .links a[href='#/calendar'] { order: 3 } nav .mobile { order: 4 }
+  .links a[href='/calendar'] { order: 3 } nav .mobile { order: 4 }
   .page { padding: calc(1rem + env(safe-area-inset-top)) var(--gutter) calc(6.5rem + env(safe-area-inset-bottom)); gap: var(--s5) }
   .page-head { flex-wrap: wrap }
   .page-head h1 { flex: 1 1 40% }
