@@ -13,7 +13,8 @@ npm install
 npm run dev
 ```
 
-It works straight away, with your library stored on the device.
+It works straight away, with your library stored on the device. The app is at `/home` ([app.html](app.html)).
+`/` is a page that presents it ([index.html](index.html), [src/site/](src/site)), with screenshots of a made-up library.
 
 | Command | What it does |
 |---|---|

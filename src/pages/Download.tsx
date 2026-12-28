@@ -1,6 +1,5 @@
 import { ArrowDownToLine, CalendarDays, Check, Compass, House, LibraryBig, Menu } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import app from '../app.json'
 import { SCENE } from '../components/AuthArt'
 import { Wordmark } from '../components/ui'
@@ -64,7 +63,7 @@ function Get() {
 export function Download() {
   return (
     <main className="get" tabIndex={-1}>
-      <header><Link to="/" className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></Link></header>
+      <header><a href="/" className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></a></header>
       <section>
         <div className="get-words">
           <h1>Your library, in your pocket</h1>

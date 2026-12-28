@@ -1,15 +1,26 @@
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
+import type { Connect } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 
+/** The front page is index.html; every address inside the app is answered by app.html, as vercel.json has it on the web. */
+const inside: Connect.NextHandleFunction = (req, _res, next) => {
+  const path = req.url!.split('?')[0]
+  if (path !== '/' && !/[.@]/.test(path) && req.headers.accept?.includes('text/html')) req.url = '/app.html'
+  next()
+}
+
 export default defineConfig({
+  build: { rollupOptions: { input: ['index.html', 'app.html'] } },
   plugins: [
+    { name: 'app-addresses', configureServer: s => { s.middlewares.use(inside) }, configurePreviewServer: s => { s.middlewares.use(inside) } },
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
         name: 'Next Watcher', short_name: 'Next Watcher', description: 'Everything you watch and read, in one library.',
+        id: '/', start_url: '/home',
         theme_color: '#2457d6', background_color: '#2457d6', display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -18,6 +29,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        navigateFallback: '/app.html',
         navigateFallbackDenylist: [/\.apk$/],
         // The usual font is there offline from the start; the others are kept once chosen.
         globPatterns: ['**/*.{js,css,html}', '**/inter-latin*.woff2', 'icon.svg'],

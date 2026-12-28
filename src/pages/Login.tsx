@@ -68,7 +68,7 @@ const ABOUT = { in: 'Log in to pick up where you left off.', up: 'Your library, 
 
 export function Login() {
   const c = useCloud()
-  const nav = useNavigate(), from = (useLocation().state as { from?: string } | null)?.from ?? '/'
+  const nav = useNavigate(), from = (useLocation().state as { from?: string } | null)?.from ?? '/home'
   const [chosen, setMode] = useState<'in' | 'up' | 'reset'>('in')
   const mode = c.recovering ? 'recover' : chosen
   const [message, setMessage] = useState<{ text: string; failed?: boolean }>()
@@ -116,7 +116,7 @@ export function Login() {
     <main className="login" tabIndex={-1}>
       <AuthArt />
       <div className="login-form"><div className="login-box">
-        <div className="login-top"><div className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></div>
+        <div className="login-top"><a href="/" className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></a>
           {supabase && mode !== 'recover' && <div className="login-tabs" role="tablist" aria-label="Log in or sign up">
             <button type="button" role="tab" aria-selected={mode !== 'up'} onClick={() => go('in')}>Log in</button>
             <button type="button" role="tab" aria-selected={mode === 'up'} onClick={() => go('up')}>Sign up</button></div>}</div>
@@ -136,7 +136,7 @@ export function Login() {
             {mode === 'reset' && <button type="button" className="link" onClick={() => go('in')}>Back to log in</button>}</div>
         </form>}
         {mode !== 'recover' && <div className="login-other">
-          <button type="button" className="link" onClick={() => { localStorage.setItem(GUEST, '1'); nav('/') }}>Use without an account</button></div>}
+          <button type="button" className="link" onClick={() => { localStorage.setItem(GUEST, '1'); nav('/home') }}>Use without an account</button></div>}
       </div></div>
     </main>
   )

@@ -85,7 +85,8 @@ async function add(term, title, status, type = '') {
 }
 async function setup() {
   await step('starts at log in, and can be used without an account', async () => {
-    await go('/'); await page.getByLabel('Username or email').waitFor(); await shot('login')
+    await go('/home'); await page.getByLabel('Username or email').waitFor(); await shot('login')
+    assert.equal(await page.getByRole('link', { name: 'Next Watcher' }).getAttribute('href'), '/')
     const place = async () => page.evaluate(() => ['.login-brand', '.login-tabs', '.login-box h1', '.login-other'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top)))
     const before = await place(); await page.getByRole('tab', { name: 'Sign up' }).click(); await page.getByLabel('Your name').waitFor(); await shot('signup')
     assert.deepEqual(await place(), before)
@@ -130,7 +131,7 @@ async function setup() {
 }
 async function tracking() {
   await step('mark from Home without anything moving, and undo', async () => {
-    await go('/')
+    await go('/home')
     const card = page.locator('.home .addable', { hasText: 'Severance' }), mark = card.getByRole('button', { name: /^Mark Severance/ })
     await card.getByText('Next: S1 E1').waitFor(); await mark.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500)
     const frame = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('nav a, .hero, .hero button, .home .addable, .home .mark')].map(n => { const r = n.getBoundingClientRect(); return [r.x, r.y, r.width, r.height] })))
@@ -185,7 +186,7 @@ async function tracking() {
     await row.getByLabel('Status of Solo Leveling').selectOption('hold'); await row.getByText('On hold').first().waitFor()
     await row.getByLabel('Status of Solo Leveling').selectOption('want'); await shot('list')
     await page.getByRole('button', { name: 'Posters', exact: true }).click(); await page.locator('.grid').waitFor()
-    await go('/')
+    await go('/home')
   })
   await step('jump to a season, rate, review, favourite, collect', async () => {
     await page.locator('.hero h2 a, .home .shelf a').filter({ hasText: 'Severance' }).first().click()
@@ -317,15 +318,28 @@ async function discovery() {
     assert.equal(readFileSync(await file.path()).subarray(0, 2).toString(), 'PK', 'not an app')
     await page.route('**/next-watcher.apk', r => r.fulfill({ contentType: 'text/html', body: '' })); await page.reload(); await page.getByRole('button', { name: 'Download for Android' }).click()
     await page.getByRole('button', { name: 'Try again' }).waitFor(); await page.unroute('**/next-watcher.apk')
-    await go('/'); await visible('Coming up')
+    await go('/home'); await visible('Coming up')
     if (await page.locator('a[href*="download"]').count()) throw new Error('something links to the download page')
+  })
+  await step('the front page presents the app and leads into it', async () => {
+    const p = await context.newPage()
+    p.on('pageerror', e => problems.push(`front page: ${e.message}`))
+    await p.goto(base); assert.equal(await p.title(), 'Next Watcher'); await p.getByRole('heading', { name: 'Never lose your place' }).waitFor()
+    assert.equal(await p.getByRole('link', { name: 'Download for Android' }).getAttribute('href'), '/download')
+    assert.equal(await p.getByRole('link', { name: '@starxmyth' }).getAttribute('href'), 'https://www.instagram.com/starxmyth/')
+    assert.equal(await p.getByRole('link', { name: 'abhishekguptase' }).getAttribute('href'), 'https://github.com/abhishekguptase')
+    await p.getByRole('tab', { name: /Calendar/ }).click(); await p.getByAltText('Calendar on a computer').waitFor()
+    await p.getByRole('radio', { name: 'Brutalism' }).click(); await p.getByAltText('Home in the Brutalism style').waitFor()
+    await p.getByRole('link', { name: 'Visit app' }).click(); await p.waitForURL(`${base}home`)
+    // Links in emails come back to the front page, which passes them on.
+    await p.goto(`${base}?error_description=expired`); await p.waitForURL(u => u.pathname !== '/'); await p.close()
   })
   await step('pages have addresses of their own, and old # links still work', async () => {
     await page.goto(`${base}calendar`); await page.locator('nav .links a[aria-current]', { hasText: 'Calendar' }).waitFor()
     await page.goto(`${base}#/library?type=anime`); await page.waitForURL(`${base}library?type=anime`); await page.locator('main a[href^="/title/"]').first().click()
     await page.waitForURL(/\/title\//); await page.reload(); await page.locator('.title-head h1').waitFor()
     assert.ok(await page.locator('.brand img').evaluate(i => i.complete && i.naturalWidth > 0), 'the logo is missing')
-    await go('/'); await page.evaluate(() => { location.hash = '#/history' }); await page.waitForURL(`${base}history`)
+    await go('/home'); await page.evaluate(() => { location.hash = '#/history' }); await page.waitForURL(`${base}history`)
   })
   await step('recommendations', async () => { 
     await go('/discover'); await page.locator('button.card').nth(8).waitFor(); await page.locator('button:enabled', { hasText: 'Refresh' }).waitFor({ timeout: 20000 }); await shot('discover', true)
@@ -351,7 +365,7 @@ async function discovery() {
 }
 async function accounts() {
   await step('log an episode and set a goal', async () => {
-    await go('/'); await page.locator('.hero').getByRole('button', { name: /^Mark/ }).click(); await visible('Undo')
+    await go('/home'); await page.locator('.hero').getByRole('button', { name: /^Mark/ }).click(); await visible('Undo')
     await go('/dashboard'); await page.getByLabel('Titles to finish').fill('30'); await page.getByRole('button', { name: 'Set goal' }).click(); await visible('of 30 finished')
   })
   if (process.env.TMDB) await step('movies from TMDB', async () => {
@@ -363,12 +377,12 @@ async function accounts() {
     await page.locator('button.card').nth(3).waitFor(); await shot('movie-recs')
   })
   await step('log in with a username, and keep what was here', async () => {
-    await go('/'); await (await account()).getByRole('link', { name: /Log in/ }).click()
+    await go('/home'); await (await account()).getByRole('link', { name: /Log in/ }).click()
     await page.getByLabel('Username or email').fill('Sam'); await page.getByLabel('Password', { exact: true }).fill('wrong')
     await page.getByRole('button', { name: 'Log in', exact: true }).click(); await visible("Those details don't match an account")
     await page.getByLabel('Password', { exact: true }).fill('correct horse'); await page.getByRole('button', { name: 'Log in', exact: true }).click()
     await page.locator('nav .foot').waitFor(); await (await account()).getByText('@sam').waitFor(); await page.keyboard.press('Escape')
-    await visible('Add an image'); assert.match(page.url(), /profile/); await shot('profile-blank', true); await go('/'); await page.waitForFunction(() => document.querySelector('.hello')); await page.waitForTimeout(800)
+    await visible('Add an image'); assert.match(page.url(), /profile/); await shot('profile-blank', true); await go('/home'); await page.waitForFunction(() => document.querySelector('.hello')); await page.waitForTimeout(800)
     assert.ok(cloud.records.size > 6); assert.equal(cloud.profile.data.goal, 30)
   })
   await step('edit the profile: pictures, words, username', async () => {
@@ -393,7 +407,7 @@ async function accounts() {
   })
   await step('log out clears this device; logging in with the new username brings it all back', async () => {
     const menu = page.locator('#me-menu'), me = (await account()).getByRole('button', { name: /^Account/ })
-    await go('/'); await me.click(); await menu.waitFor(); await shot('account-menu'); await page.keyboard.press('Escape'); await menu.waitFor({ state: 'hidden' })
+    await go('/home'); await me.click(); await menu.waitFor(); await shot('account-menu'); await page.keyboard.press('Escape'); await menu.waitFor({ state: 'hidden' })
     await me.click(); await menu.getByRole('link', { name: 'Profile' }).click(); await menu.waitFor({ state: 'hidden' }); assert.match(page.url(), /profile/)
     await page.setViewportSize({ width: 1100, height: 860 }); await me.click(); await shot('account-rail'); await page.keyboard.press('Escape'); await page.setViewportSize({ width: 1280, height: 860 })
     await page.locator('.account').getByRole('button', { name: 'Log out' }).click(); await page.locator('dialog').getByRole('button', { name: 'Cancel' }).click()
@@ -408,7 +422,7 @@ async function accounts() {
     await (await account()).getByRole('link', { name: /Log in/ }).click(); await page.getByLabel('Username or email').fill('sam.reads'); await page.getByLabel('Password', { exact: true }).fill('correct horse'); await page.keyboard.press('Enter')
     await (await account()).getByText('@sam.reads').waitFor(); await context.clearCookies(); await page.reload(); await (await account()).getByText('@sam.reads').waitFor()
   })
-  await step('home', async () => { await go('/'); await visible('Coming up')
+  await step('home', async () => { await go('/home'); await visible('Coming up')
     const top = async t => (await page.getByRole('heading', { name: t, exact: true }).boundingBox()).y
     assert.ok(Math.abs(await top('Your week') - await top('Coming up')) < 2); assert.ok(await top('Your week') < await top('You might love')); await shot('home', true) })
   await step('phone and dark layouts fit', async () => {
@@ -416,7 +430,7 @@ async function accounts() {
     assert.equal(await page.locator('.month-short:visible, .parts:visible').count(), 0, 'phone-only parts show on a wide screen')
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ colorScheme: 'dark' })
-    await go('/')
+    await go('/home')
     const severance = await page.locator('.hero h2 a').getAttribute('href')
     for (const p of ['/', '/library', '/discover', '/calendar', '/dashboard', '/history', '/settings', '/settings/appearance', '/collections', '/favourites', severance.slice(1)]) {
       await go(p)
@@ -458,7 +472,7 @@ const run = (name, state) => new Promise(done => {
 })
 try {
   // Three browsers start at once here, so the first page gets longer than the rest.
-  if (part) { await page.goto(base, { timeout: 40000 }); await groups[part]() } else {
+  if (part) { await page.goto(base + 'home', { timeout: 40000 }); await groups[part]() } else {
     await setup()
     const state = join(folder, 'state.json')
     await context.storageState({ path: state, indexedDB: true }); await context.close()

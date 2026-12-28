@@ -38,7 +38,7 @@ import { Settings } from './pages/Settings'
 import { Title } from './pages/Title'
 
 /** Down the side on wide screens. Phones show the ones with a true at the end, and keep the rest behind More. */
-const MAIN = [['/', 'Home', House, true], ['/library', 'Library', LibraryBig, true], ['/discover', 'For you', Compass, true], ['/calendar', 'Calendar', CalendarDays, true],
+const MAIN = [['/home', 'Home', House, true], ['/library', 'Library', LibraryBig, true], ['/discover', 'For you', Compass, true], ['/calendar', 'Calendar', CalendarDays, true],
   ['/collections', 'Collections', GalleryVerticalEnd, false], ['/favourites', 'Favourites', Heart, false], ['/dashboard', 'Dashboard', ChartNoAxesCombined, false]] as const
 /** Under a line in the sidebar. */
 const MINE = [['/history', 'History', Past, false], ['/settings', 'Settings', Cog, false]] as const
@@ -120,9 +120,11 @@ function Shell() {
   }, [pathname])
   const own = name ? `${name}'s library` : ''
   useEffect(() => {
-    const page = pathname === '/profile' ? 'Profile' : pathname.startsWith('/download') ? 'Download' : [...MAIN, ...MINE].find(([to]) => to !== '/' && pathname.startsWith(to))?.[1]
+    const page = pathname === '/profile' ? 'Profile' : pathname.startsWith('/download') ? 'Download' : [...MAIN, ...MINE].find(([to]) => to !== '/home' && pathname.startsWith(to))?.[1]
     document.title = page ? `${page} | Next Watcher` : 'Next Watcher'
   }, [pathname])
+  // The website's front page is a page of its own (index.html). In the Android wrapper, or offline, the app may still be opened there.
+  if (pathname === '/') return <Navigate to={`/home${location.search}${location.hash}`} replace />
   // Addresses used to look like /#/library. Links saved back then still open the right page.
   if (hash.startsWith('#/')) return <Navigate to={hash.replace(/^#\/+/, '/')} replace />
   // Open to anyone, and only found by its address.
@@ -132,7 +134,7 @@ function Shell() {
   // A new device starts at the login page. One that already holds a library never gets locked out of it.
   if (!items?.length && !isGuest() && !cloud.session) return items && cloud.ready ? <Navigate to="/login" replace /> : <Loading />
   // A title belongs to the library, so its page keeps Library lit.
-  const here = (to: string) => to === '/' ? pathname === '/' : pathname.startsWith(to) || (to === '/library' && pathname.startsWith('/title/'))
+  const here = (to: string) => pathname.startsWith(to) || (to === '/library' && pathname.startsWith('/title/'))
   const link = ([to, label, Icon]: (typeof MAIN | typeof MINE)[number], extra = '') =>
     <Link key={to} to={to} className={extra} aria-current={here(to) ? 'page' : undefined}><Icon size={20} /> <span>{label}</span></Link>
   // The profile belongs to an account, so without one this leads to the login page and then back to the profile.
@@ -152,7 +154,7 @@ function Shell() {
     <div className="shell">
       <button className="skip" onClick={() => main.current?.focus()}>Skip to content</button>
       <nav aria-label="Main">
-        <Link to="/" className="brand" title="Next Watcher"><img src="/icon.svg" alt="" /> <span><Wordmark />{own && <small>{own}</small>}</span></Link>
+        <Link to="/home" className="brand" title="Next Watcher"><img src="/icon.svg" alt="" /> <span><Wordmark />{own && <small>{own}</small>}</span></Link>
         <div className="links">{MAIN.map(l => link(l, l[3] ? '' : 'desktop'))}<hr />{MINE.map(l => link(l, 'desktop'))}</div>
         <section className="foot" aria-label="Your account">{foot}</section>
         <div className="tools"><button className="find" aria-label="Find or add a title" onClick={() => setFinding(true)}><Search size={20} /> <span>Find or add</span> <kbd aria-hidden="true">/</kbd></button>
@@ -164,7 +166,7 @@ function Shell() {
         {cloud.otherAccount && <Notice failed><p>This device holds a library from another account. To use this account here, clear it first. Anything the other account hadn't saved to the cloud will be lost.</p>
           <button className="danger" onClick={async () => { await clearDevice(); void syncNow() }}>Clear this device and continue</button></Notice>}
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/library" element={<Library />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/calendar" element={<Calendar />} />
@@ -178,7 +180,7 @@ function Shell() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/settings/appearance" element={<Appearance />} />
           <Route path="/title/:id" element={<Title />} />
-          <Route path="*" element={<><PageHead title="Page not found" /><Empty title="There's nothing at this address"><Link className="button primary" to="/">Go home</Link></Empty></>} />
+          <Route path="*" element={<><PageHead title="Page not found" /><Empty title="There's nothing at this address"><Link className="button primary" to="/home">Go home</Link></Empty></>} />
         </Routes>
       </div></main>
       {more && <Dialog title="More" onClose={() => setMore(false)}><div className="sheet-links">{EXTRA.map(l => link(l))}<ThemeToggle wide /></div></Dialog>}

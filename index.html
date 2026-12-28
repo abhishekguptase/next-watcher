@@ -3,23 +3,129 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Everything you watch and read, in one library." />
+    <title>Next Watcher</title>
+    <meta name="description" content="Next Watcher keeps your place in movies, shows, anime, manga and manhwa, on the web and on Android." />
+    <meta name="theme-color" content="#212c48" />
+    <meta property="og:title" content="Next Watcher" />
+    <meta property="og:description" content="Everything you watch and read, on one shelf." />
+    <meta property="og:image" content="https://nextwatcher.vercel.app/icon-512.png" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <title>Next Watcher</title>
     <script>
-      // Dress the page before it is first drawn, so it never flashes the wrong look. lib/settings.ts takes over from here.
-      try {
-        var s = JSON.parse(localStorage.getItem('nexus.settings') || '{}'), d = document.documentElement
-        d.dataset.theme = s.theme === 'dark' || (s.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'
-        d.dataset.look = s.look || 'classic'; d.dataset.palette = s.palette || 'cream'; d.dataset.font = !s.font || s.font === 'instrument' ? 'inter' : s.font // Instrument was the first default
-        if (s.palette === 'own') d.style.setProperty('--a', s.hue)
-      } catch (e) {}
+      // The app used to live here. Links from emails, addresses saved back then and the installed app still go to it.
+      if (/[?&](code|error|error_description)=/.test(location.search) || location.hash.length > 1 || matchMedia('(display-mode: standalone)').matches)
+        { document.documentElement.classList.add('js', 'away'); location.replace('/home' + location.search + location.hash) }
+      else {
+        document.documentElement.classList.add('js')
+        // Reloaded further down: the skeleton looks like the light part of the page. site.ts notes the place.
+        try { if (sessionStorage.getItem('site.low')) document.documentElement.classList.add('low') } catch (e) {}
+        // Should the script never arrive, the words are still worth showing
+        setTimeout(function () { document.documentElement.classList.add('ready') }, 9000)
+      }
     </script>
+    <style>
+      /* The skeleton stands in for the page until its styles, letters and pictures are here, so it is written into the page itself */
+      .skel { display: none }
+      .js:not(.ready) body > :not(.skel) { visibility: hidden }
+      .js:not(.ready) { background: #212c48 } .js.low:not(.ready) { background: #f8f8f6 } .js.away.away { background: none }
+      .js:not(.away) .skel { --fs: min(6.4vw, 11vh); --up: 14vh; --cw: min(23vw, (77vh - 2.16 * var(--fs)) / 1.5); --tone: #ffffff1c; position: fixed; z-index: 20; inset: 0; display: block; overflow: hidden; background: #212c48; pointer-events: none; transition: opacity .4s, visibility 0s .4s }
+      .low.low .skel { --tone: #dfe8f9; background: #f8f8f6 }
+      .ready.ready .skel { opacity: 0; visibility: hidden }
+      .skel i { position: absolute; border-radius: 12px; background: var(--tone); animation: skel 1.5s ease-in-out infinite alternate, skel-in .3s .12s backwards }
+      .skel .l { left: clamp(1.25rem, 4vw, 4rem); top: clamp(.875rem, 2.4vh, 1.5rem); width: 46px; height: 46px; margin-top: 5px } .skel .n { left: calc(clamp(1.25rem, 4vw, 4rem) + 58px); top: clamp(.875rem, 2.4vh, 1.5rem); width: 150px; height: 22px; margin-top: 17px }
+      .skel .b { right: clamp(1.25rem, 4vw, 4rem); top: clamp(.875rem, 2.4vh, 1.5rem); width: 300px; height: 52px; margin-top: 2px }
+      .skel .h, .skel .j { left: 50%; translate: -50% 0; top: calc(var(--up) + var(--fs) * .2); width: calc(var(--fs) * 10.4); height: calc(var(--fs) * .72) } .skel .j { top: calc(var(--up) + var(--fs) * 1.22); width: calc(var(--fs) * 3.4) }
+      .skel .c { --s: 1; --x: 0; left: calc(50% + var(--cw) * var(--x)); bottom: 5.5vh; width: calc(var(--cw) * var(--s)); aspect-ratio: 2 / 3; translate: -50% 0; border-radius: 6% / 4%; animation-delay: var(--d, 0s), .12s }
+      .skel .p1 { --s: .82; --x: -.855; --d: .15s } .skel .p2 { --s: .82; --x: .855; --d: .15s } .skel .p3 { --s: .68; --x: -1.56; --d: .3s } .skel .p4 { --s: .68; --x: 1.56; --d: .3s }
+      .low .skel :is(.c, .j) { display: none } .low .skel .p0 { display: block; width: min(84vw, 118vh); aspect-ratio: 16 / 10; bottom: 6vh; border-radius: 18px } .low .skel .h { top: 13vh; width: min(24rem, 60vw); height: 2.5rem }
+      @keyframes skel { to { opacity: .5 } } @keyframes skel-in { from { opacity: 0 } }
+      @media (max-width: 860px) {
+        .js:not(.away) .skel { --fs: min(12.6vw, 8vh); --up: max(13vh, 5.6rem); --cw: min(62vw, (92vh - var(--up) - 3.2 * var(--fs)) / 1.5) }
+        .skel .n { width: 72px } .skel .b { width: 190px; height: 46px } .skel .h { width: calc(var(--fs) * 6.2); height: calc(var(--fs) * 1.7) } .skel .j { top: calc(var(--up) + var(--fs) * 2.2) } .skel .c { bottom: 4.5vh }
+        .low .skel .p0 { width: 90vw; bottom: 22vh }
+      }
+      @media (prefers-reduced-motion: reduce) { .skel, .skel i { animation: none !important; transition: none !important } }
+    </style>
+    <link rel="stylesheet" href="/src/site/site.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="skel" aria-hidden="true"><i class="l"></i><i class="n"></i><i class="b"></i><i class="h"></i><i class="j"></i><i class="c p3"></i><i class="c p4"></i><i class="c p1"></i><i class="c p2"></i><i class="c p0"></i></div>
+    <header class="top night">
+      <a class="logo" href="/" aria-label="Next Watcher">
+        <span class="mark" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span>
+        <span class="title"><span class="roll">Next</span> <b class="roll">Watcher</b><span class="bar"></span></span></a>
+      <nav aria-label="Get the app">
+        <a class="get" href="/download" aria-label="Download for Android"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 3v12m0 0 5-5m-5 5-5-5" /><path d="M5 20.5h14" /></svg><span>Download<i> for Android</i></span></a>
+        <a class="visit" href="/home" aria-label="Visit app"><span class="roll">Visit app</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="stage" aria-label="Next Watcher">
+        <div class="scene">
+          <h1><span class="sr">Never lose your place in movies, web series, TV shows, anime, manga and manhwa</span><span class="lead" aria-hidden="true"><span><i>Never lose</i></span> <span><i>your place in</i></span></span>
+            <span class="words" aria-hidden="true"><i class="on">movies</i><i>web series</i><i>TV shows</i><i>anime</i><i>manga</i><i>manhwa</i></span></h1>
+          <div class="disc" aria-hidden="true"></div>
+          <div class="pool" aria-hidden="true"></div>
+          <div class="caption" data-cap="desktop"><h2>At your desk</h2><p>Your whole library at a glance, with your place kept in every title.</p></div>
+          <div class="caption" data-cap="phone"><h2>In your pocket</h2><p>The same library in an app made for Android. Log in on both, and what you mark on one shows on the other.</p></div>
+          <figure class="window" data-window><img src="./src/site/img/desktop-library.webp" alt="The library in Next Watcher on a computer" width="1800" height="1125" /></figure>
+          <figure class="phone" data-phone><img src="./src/site/img/phone-library.webp" alt="The same library in the Android app" width="720" height="1600" /></figure>
+          <div class="cards" aria-hidden="true">
+            <div class="card"><img src="./src/site/img/poster-low-tide.webp" alt="" draggable="false" /></div>
+            <div class="card"><img src="./src/site/img/poster-halfway-hill.webp" alt="" draggable="false" /></div>
+            <div class="card"><img src="./src/site/img/poster-late-edition.webp" alt="" draggable="false" /></div>
+            <div class="card"><img src="./src/site/img/poster-paper-harbour.webp" alt="" draggable="false" /></div>
+            <div class="card"><img src="./src/site/img/poster-ink-weather.webp" alt="" draggable="false" /></div>
+            <div class="card"><img src="./src/site/img/poster-tower-nine.webp" alt="" draggable="false" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tour" aria-labelledby="tour-title">
+        <div class="tour-words">
+          <h2 id="tour-title">Take a look around</h2>
+          <div class="tabs" role="tablist" aria-label="Pages of the app">
+            <button role="tab" id="t-home" aria-controls="tour-view" aria-selected="true" data-page="home"><b>Home</b><span><span>Pick up where you stopped. One tap marks the next episode or chapter.</span></span></button>
+            <button role="tab" id="t-calendar" aria-controls="tour-view" aria-selected="false" data-page="calendar"><b>Calendar</b><span><span>What comes out this month, day by day.</span></span></button>
+            <button role="tab" id="t-title" aria-controls="tour-view" aria-selected="false" data-page="title"><b>Titles</b><span><span>Progress, rating, review and notes, all in one place.</span></span></button>
+            <button role="tab" id="t-collections" aria-controls="tour-view" aria-selected="false" data-page="collections"><b>Collections</b><span><span>Group titles your own way.</span></span></button>
+            <button role="tab" id="t-dashboard" aria-controls="tour-view" aria-selected="false" data-page="dashboard"><b>Dashboard</b><span><span>Where your hours went, and how close you are to your goal.</span></span></button>
+          </div>
+        </div>
+        <div class="tour-view" id="tour-view" role="tabpanel" aria-labelledby="t-home" tabindex="0">
+          <figure class="window"><img src="./src/site/img/desktop-home.webp" alt="Home on a computer" width="1800" height="1125" loading="lazy" /></figure>
+          <figure class="phone"><img src="./src/site/img/phone-home.webp" alt="Home in the Android app" width="720" height="1600" loading="lazy" /></figure>
+        </div>
+      </section>
+
+      <section class="looks" aria-labelledby="looks-title">
+        <h2 id="looks-title">Dress it your way</h2>
+        <div class="rail" role="radiogroup" aria-label="Style">
+          <button role="radio" aria-checked="true" data-look="classic"><span class="hang"><span class="tag"><i><u></u></i></span><b>Classic</b></span></button>
+          <button role="radio" aria-checked="false" data-look="minimal"><span class="hang"><span class="tag"><i><u></u></i></span><b>Minimalism</b></span></button>
+          <button role="radio" aria-checked="false" data-look="neumorphism"><span class="hang"><span class="tag"><i><u></u></i></span><b>Neumorphism</b></span></button>
+          <button role="radio" aria-checked="false" data-look="glass"><span class="hang"><span class="tag"><i><u></u></i></span><b>Glassmorphism</b></span></button>
+          <button role="radio" aria-checked="false" data-look="liquid"><span class="hang"><span class="tag"><i><u></u></i></span><b>Liquid glass</b></span></button>
+          <button role="radio" aria-checked="false" data-look="brutalism"><span class="hang"><span class="tag"><i><u></u></i></span><b>Brutalism</b></span></button>
+          <button role="radio" aria-checked="false" data-look="skeuomorphism"><span class="hang"><span class="tag"><i><u></u></i></span><b>Skeuomorphism</b></span></button>
+          <button role="radio" aria-checked="false" data-look="clay"><span class="hang"><span class="tag"><i><u></u></i></span><b>Claymorphism</b></span></button>
+        </div>
+        <figure class="window"><img src="./src/site/img/desktop-home.webp" alt="Home in the Classic style" width="1800" height="1125" loading="lazy" /></figure>
+      </section>
+    </main>
+
+    <footer class="credit">
+      <div class="drift" aria-hidden="true"><img src="./src/site/img/poster-halfway-hill.webp" alt="" width="480" height="720" loading="lazy" /><img src="./src/site/img/poster-ink-weather.webp" alt="" width="480" height="720" loading="lazy" /><img src="./src/site/img/poster-paper-harbour.webp" alt="" width="480" height="720" loading="lazy" /><img src="./src/site/img/poster-low-tide.webp" alt="" width="480" height="720" loading="lazy" /></div>
+      <p>Created by</p>
+      <strong><span class="sr">Abhishek Gupta</span><span class="name" aria-hidden="true"><span>Abhishek</span> <span>Gupta</span></span></strong>
+      <p class="about">The maker of Next Watcher, one home for everything you watch and read.</p>
+      <div class="links">
+        <a class="insta" href="https://www.instagram.com/starxmyth/" target="_blank" rel="noopener noreferrer me" aria-label="@starxmyth on Instagram"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.2" cy="6.8" r=".6" /></svg><b>@starxmyth</b></span></a>
+        <a class="github" href="https://github.com/abhishekguptase" target="_blank" rel="noopener noreferrer me" aria-label="abhishekguptase on GitHub"><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" /></svg><b>abhishekguptase</b></span></a>
+      </div>
+      <ul class="facts"><li>Movies, web series, TV shows, anime, manga and manhwa</li><li>© 2026 Abhishek Gupta</li><li>On the web and Android<span data-version></span></li></ul>
+    </footer>
+    <script type="module" src="/src/site/site.ts"></script>
   </body>
 </html>
