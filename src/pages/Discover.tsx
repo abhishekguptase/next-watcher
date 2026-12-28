@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { AddDialog } from '../components/AddDialog'
 import { ManualDialog } from '../components/ManualDialog'
 import { PickDialog, Shelf, SuggestionCard, turnDown, useAdder } from '../components/personal'
-import { Chips, Empty, Flood, Loading, metaLine, Notice, Notices, PageHead, Poster, SkeletonGrid } from '../components/ui'
+import { Chips, Empty, Flood, Loading, metaLine, Notice, Notices, PageHead, Poster, SkeletonGrid, useParts } from '../components/ui'
 import { useDebounced, useItems } from '../lib/hooks'
 import { statusLabel, TYPE_PLURAL } from '../lib/labels'
 import { useProfile } from '../lib/profile'
@@ -64,6 +64,7 @@ export function Discover() {
   const [attempt, setAttempt] = useState(0)
   const [dialog, setDialog] = useState<'manual' | 'pick'>()
   const { added, add } = useAdder()
+  const parts = useParts()
   const set = (k: string, v: string) => setParams(p => { if (v) p.set(k, v); else p.delete(k); return p }, { replace: true })
 
   useEffect(() => {
@@ -90,6 +91,7 @@ export function Discover() {
   }
   const liked = [...tasteProfile(items)].filter(([, w]) => w > 0).map(([g]) => g).slice(0, 8)
   if (genre && !liked.includes(genre)) liked.unshift(genre)
+  const groups = searching || type || genre ? [] : rows(others), { at, bar } = parts('Suggestions', groups.map(([title]) => title))
   return (
     <>
       <PageHead title="For you"><button className="primary" onClick={() => setDialog('pick')}><Shuffle size={18} /> <span>Pick<span className="roomy"> something for me</span></span></button>
@@ -120,7 +122,7 @@ export function Discover() {
         {!!liked.length && <div className="genre-pick"><h3 id="genres">Genres you love</h3>
           <Chips label="Genres you love" value={genre} onChange={v => set('genre', v === genre ? '' : v)} options={liked.map(g => ({ value: g, label: g }))} /></div>}
         {type || genre ? <div className="grid">{others.map(r => card(r.meta, r.reason, true))}</div>
-          : <div className="duo">{rows(others).map(([title, list]) => <Shelf key={title} title={title}>{list.map(r => card(r.meta, !title.startsWith('Because') && r.because ? r.reason : undefined, true))}</Shelf>)}</div>}
+          : <>{bar}<div className="duo" data-at={at}>{groups.map(([title, list], n) => <Shelf key={title} part={n} title={title}>{list.map(r => card(r.meta, !title.startsWith('Because') && r.because ? r.reason : undefined, true))}</Shelf>)}</div></>}
       </>}
       {open && <AddDialog meta={open} onClose={() => setOpen(undefined)} />}
       {dialog === 'manual' && <ManualDialog title={term.trim()} onClose={() => setDialog(undefined)} />}

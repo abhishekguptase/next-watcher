@@ -121,6 +121,17 @@ export function TitleCard({ item, next }: { item: Item; next?: boolean }) {
   )
 }
 
+/** Splits a long page into tabs on phones, so there is little to scroll. Wide screens show everything and no tabs.
+    Mark each section with `data-part={n}` inside an element with `data-at={at}`. A name left out drops its tab. */
+export function useParts() {
+  const [pick, setPick] = useState<number>()
+  return (label: string, names: (string | false)[], link?: (at: number) => ReactNode) => {
+    const at = pick !== undefined && names[pick] ? pick : Math.max(0, names.findIndex(Boolean))
+    const options = names.flatMap((n, i) => n ? [{ value: String(i), label: n }] : [])
+    return { at, bar: options.length > 1 && <div className="parts"><Chips look="tabs" label={label} value={String(at)} onChange={v => setPick(Number(v))} options={options} />{link?.(at)}</div> }
+  }
+}
+
 export function StatusSelect({ value, type, onChange, label = 'Status' }: {
   value: Status; type: MediaType; onChange: (s: Status) => void; label?: string
 }) {

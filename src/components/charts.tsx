@@ -75,7 +75,14 @@ const STEPS = [30, 60, 120, 240]
 export function Heatmap({ weeks, note }: { weeks: { at: number; minutes: number }[][]; note?: ReactNode }) {
   const [on, setOn] = useState<{ at: number; minutes: number }>()
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (box.current) box.current.scrollLeft = box.current.scrollWidth }, [])
+  // Start at today. On phones this waits behind a tab, so scroll once it has a size.
+  useEffect(() => {
+    const b = box.current
+    if (!b) return
+    const size = new ResizeObserver(() => { if (b.clientWidth) { b.scrollLeft = b.scrollWidth; size.disconnect() } })
+    size.observe(b)
+    return () => size.disconnect()
+  }, [])
   const level = (m: number) => (m <= 0 ? 0 : 1 + STEPS.slice(0, 3).filter(s => m > s).length)
   const full = (t: number) => new Date(t).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
   const active = weeks.flat().filter(d => d.minutes > 0)

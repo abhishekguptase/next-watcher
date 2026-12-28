@@ -3,7 +3,7 @@ import { TYPE_PLURAL } from '../lib/labels'
 import { MEDIA_TYPES, type MediaType } from '../lib/types'
 
 /** A made-up poster for each kind of title, drawn in the app's own blues and beiges. 200 by 300. */
-const SCENE: Record<MediaType, ReactNode> = {
+export const SCENE: Record<MediaType, ReactNode> = {
   movie: <><rect width="200" height="300" fill="#14264f" /><circle cx="112" cy="138" r="54" fill="#ecd9b4" />
     <path d="M0 214q52-58 104-20t96-26v132H0z" fill="#3f6fe0" /><path d="M0 256q64-46 122-14t78-12v70H0z" fill="#bcd0f7" /></>,
   series: <><rect width="200" height="300" fill="#ecd9b4" />{[150, 118, 86, 54].map((r, i) => <circle key={r} cx="30" cy="272" r={r} fill={['#f6ebd3', '#8fb0f5', '#2f62d9', '#14264f'][i]} />)}</>,

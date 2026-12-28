@@ -1,7 +1,7 @@
 import { Palette } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { PageHead, toast, toastError } from '../components/ui'
+import { PageHead, toast, toastError, useParts } from '../components/ui'
 import { ThemeChips } from './Appearance'
 import { saveSettings, useSettings } from '../lib/settings'
 import { useCloud } from '../lib/cloud'
@@ -21,8 +21,8 @@ const native = 'Capacitor' in window && (window as { Capacitor?: { isNativePlatf
 
 const builtInKey = !!import.meta.env.VITE_TMDB_KEY
 
-const Group = ({ title, about, children }: { title: string; about?: ReactNode; children: ReactNode }) => (
-  <section className="panel"><div><h2>{title}</h2>{about && <p className="muted small">{about}</p>}</div>{children}</section>
+const Group = ({ title, about, part, children }: { title: string; part: number; about?: ReactNode; children: ReactNode }) => (
+  <section className="panel" data-part={part}><div><h2>{title}</h2>{about && <p className="muted small">{about}</p>}</div>{children}</section>
 )
 
 /** People with an account change their name on their profile. */
@@ -31,7 +31,7 @@ function YourName() {
   if (!me) return null
   const text = (name ?? me.name).trim()
   return (
-    <Group title="Your name" about="Used in your greeting and the name of your library.">
+    <Group part={0} title="Your name" about="Used in your greeting and the name of your library.">
       <form className="inline" onSubmit={async e => {
         e.preventDefault()
         try { await saveProfile({ name: text }); setName(undefined); toast(text ? 'Name saved' : 'Name removed') } catch (err) { toastError(err) }
@@ -44,14 +44,16 @@ export function Settings() {
   const { session } = useCloud()
   const s = useSettings()
   const [key, setKey] = useState(s.tmdbKey)
+  const { at, bar } = useParts()('Settings', ['General', 'Movies', 'Backup', 'Credits'])
   return (
     <>
       <PageHead title="Settings" />
-      <div className="even settings">
+      {bar}
+      <div className="even settings" data-at={at}>
       {!session && <YourName />}
-      <Group title="Appearance" about="Choose a style, colours and a font, or switch between light and dark.">
+      <Group part={0} title="Appearance" about="Choose a style, colours and a font, or switch between light and dark.">
         <ThemeChips /><div className="controls"><Link className="button" to="/settings/appearance"><Palette size={18} /> Style, colours and font</Link></div></Group>
-      <Group title="Movie search" about={<>Movies come from TMDB. {builtInKey ? 'This app already has a key, so you only need this to use your own.' : 'It needs a free key.'} <a
+      <Group part={1} title="Movie search" about={<>Movies come from TMDB. {builtInKey ? 'This app already has a key, so you only need this to use your own.' : 'It needs a free key.'} <a
         href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">Get a key</a></>}>
         <form className="inline" onSubmit={e => {
           e.preventDefault()
@@ -62,7 +64,7 @@ export function Settings() {
             value={key} onChange={e => setKey(e.target.value)} />
           <button disabled={key.trim() === s.tmdbKey}>Save key</button></form>
         <p className="muted">Your key is stored only on this device.</p></Group>
-      <Group title="Backup" about={native ? 'Copy your library and profile as text, or restore one from a backup file.' : 'Save your library and profile to a file, or restore one.'}>
+      <Group part={2} title="Backup" about={native ? 'Copy your library and profile as text, or restore one from a backup file.' : 'Save your library and profile to a file, or restore one.'}>
         <div className="controls">
           {native ? <button onClick={() => void exportBackup().then(t => navigator.clipboard.writeText(t)).then(() => toast('Backup copied'), toastError)}>Copy backup</button>
             : <button onClick={() => void saveBackup().then(() => toast('Backup saved'), toastError)}>Save backup</button>}
@@ -73,7 +75,7 @@ export function Settings() {
             try { toast(`Backup restored: ${await importBackup(await file.text())} records updated`) } catch (err) { toastError(err) }
           }} /></label></div>
         <p className="muted">Restoring merges with what's here and keeps the newer copy of each title.</p></Group>
-      <Group title="Credits">
+      <Group part={3} title="Credits">
         <p className="muted">TV data from <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA). Anime, manga and manhwa data from <a href="https://anilist.co">AniList</a>.</p>
         <p className="muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></Group>
       </div>

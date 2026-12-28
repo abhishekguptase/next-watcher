@@ -857,3 +857,50 @@ thead th { font-weight: 600 }
   .login-box > header p.muted { display: none }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }
+
+/* ---- Download page ---- */
+.get { min-height: 100dvh; max-width: 76rem; margin-inline: auto; padding: clamp(1rem, 3dvh, 2rem) clamp(1.25rem, 5vw, 3rem) var(--s6); display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1.5rem, 4dvh, 3rem); outline: 0 }
+.get .login-brand { width: fit-content; color: var(--ink); text-decoration: none }
+.get-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 5rem) }
+.get-words { display: grid; gap: var(--s5) }
+.get-words h1 { font: 650 clamp(2.25rem, 5.2vw, 4rem)/1.05 var(--head); font-size-adjust: var(--head-size); letter-spacing: -.035em }
+.get-words > p { max-width: 46ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.1875rem); text-wrap: pretty }
+.get-go { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4) }
+.get-go .primary { min-height: 54px; padding-inline: 1.5rem; font-size: 1.0625rem }
+.get-go a[aria-disabled] { opacity: .7; pointer-events: none }
+.get-go .muted { font-size: var(--t-sm) }
+/* Sized in em, so the whole phone scales from one number */
+.get-phone { justify-self: center; font-size: clamp(11px, min(2vw, 1.68dvh), 16px); width: 19em; padding: .55em; border-radius: 3em; background: #14264f; box-shadow: 0 0 0 1px var(--line), var(--lift) }
+.get-phone > div { height: 36em; display: flex; flex-direction: column; gap: 1em; padding: 1.75em 1.1em 0; border-radius: 2.5em; overflow: hidden; background: var(--bg) }
+.get-phone :is(b, small, em) { display: block; font-size: .8em; font-style: normal; line-height: 1.35 }
+.get-phone small { color: var(--muted); font-size: .7em }
+.get-phone p b { font-size: 1.35em; font-weight: 650; letter-spacing: -.02em }
+.get-phone svg:not(.lucide) { display: block; width: 100%; border-radius: .6em }
+.get-now { display: grid; grid-template-columns: 6em 1fr; gap: 1em; padding: .9em; border-radius: 1.4em; background: var(--mark); color: var(--on-mark) }
+.get-now span { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0 }
+.get-now b { font-size: 1.15em } .get-now small { color: inherit }
+.get-now i { height: .35em; margin-block: 1em .8em; border-radius: 1em; background: linear-gradient(90deg, var(--accent) 60%, var(--surface) 0) }
+.get-now em { white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: .35em; padding: .7em .2em; border-radius: 1em; background: var(--accent); color: var(--on-accent); font-weight: 600 }
+.get-tabs { display: flex; align-items: center; gap: 1.2em }
+.get-tabs b { padding-bottom: .3em; box-shadow: 0 .15em var(--accent) }
+.get-shelf { display: grid; grid-template-columns: repeat(4, 5em); gap: .7em }
+.get-week { flex: 1; display: flex; justify-content: space-between; padding: 1em; border-radius: 1.4em 1.4em 0 0; background: var(--surface) }
+.get-week span { display: flex; align-items: end; gap: .35em; height: 3em }
+.get-week i { width: .75em; border-radius: .25em; background: var(--watch) }
+.get-phone nav { all: unset; display: flex; justify-content: space-around; align-items: center; height: 4em; margin: -1em -1.1em 0; background: var(--surface); box-shadow: 0 -1px var(--line); color: var(--muted) }
+.get-phone nav span { display: grid; place-items: center; width: 3em; height: 2em; border-radius: 1em }
+.get-phone nav [data-on] { background: var(--mark); color: var(--on-mark) }
+.get-how { display: grid; gap: var(--s4); padding-top: var(--s5); border-top: 1px solid var(--line) }
+.get-how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) clamp(1.5rem, 4vw, 3rem); counter-reset: n }
+.get-how li { position: relative; padding-left: 3rem; counter-increment: n }
+.get-how li::before { content: counter(n); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.125rem; height: 2.125rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 650 }
+.get-how h2 { font-size: 1.125rem; line-height: 2.125rem }
+.get-how li p { color: var(--muted); font-size: .9375rem; overflow-wrap: anywhere } .get-how li b { color: var(--ink); font-weight: 600 }
+.get-how > p { font-size: var(--t-sm) }
+@media (max-width: 760px) {
+  .get-top { grid-template-columns: minmax(0, 1fr) }
+  .get-words { gap: var(--s4) }
+  .get-go { display: grid; justify-items: center } .get-go .primary { width: 100% }
+  .get-phone { font-size: clamp(12px, 3.7vw, 15px) }
+  .get-how ol { grid-template-columns: minmax(0, 1fr) }
+}

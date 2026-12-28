@@ -18,7 +18,7 @@ const dayName = (t: number) => {
 export function History() {
   const events = useEvents()
   const items = useItems()
-  const [limit, setLimit] = useState(() => matchMedia(PHONE).matches ? 40 : 100)
+  const [limit, setLimit] = useState(() => matchMedia(PHONE).matches ? 12 : 100)
   const [show, setShow] = useState('')
   if (!events || !items) return <Loading />
   const byId = new Map(items.map(i => [i.id, i]))
@@ -33,7 +33,7 @@ export function History() {
       <PageHead title="History" />
       {mixed && <Chips label="Show" value={show} onChange={setShow} options={[{ value: '', label: 'All', count: every.length },
         { value: 'watch', label: 'Watched', count: every.length - read.length }, { value: 'read', label: 'Read', count: read.length }]} />}
-      {[...days].map(([k, list]) => <section key={k} className="panel split diary"><h2 className="date"><span>{new Date(list[0].at).getDate()}</span> <span>{dayName(list[0].at)}<small className="muted">{list.length} {list.length === 1 ? 'entry' : 'entries'}, {duration(list.reduce((s, e) => s + e.minutes, 0))}</small></span></h2>
+      {[...days].map(([k, list]) => <section key={k} className="panel split diary"><h2 className="date"><span>{new Date(list[0].at).getDate()}</span> <span>{dayName(list[0].at)}<small className="muted">{list.length} {list.length === 1 ? 'entry' : 'entries'}, {duration(list.reduce((s, e) => s + e.minutes, 0))}</small></span><span className="month-short" aria-hidden="true">{new Date(list[0].at).toLocaleDateString(undefined, { month: 'short' })}</span></h2>
         <ul className="agenda">{list.map(e => {
           const i = byId.get(e.itemId)!
           return <li key={e.id}><Link to={`/title/${encodeURIComponent(i.id)}`}><Poster meta={i} /><strong>{i.title}</strong>
@@ -44,7 +44,7 @@ export function History() {
               toast('Entry deleted', () => void setEventDeleted(e.id, false))
             }}><Trash2 size={16} /></button></li>
         })}</ul></section>)}
-      {known.length > limit && <button onClick={() => setLimit(limit + 100)}>Show older</button>}
+      {known.length > limit && <button onClick={() => setLimit(limit + (matchMedia(PHONE).matches ? 24 : 100))}>Show older</button>}
     </>
   )
 }

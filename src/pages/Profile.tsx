@@ -2,7 +2,7 @@ import { AtSign, Award, BadgeCheck, BookOpen, BookText, CalendarDays, Camera, Ci
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Avatar, Banner, LEAVE } from '../components/personal'
-import { Dialog, href, Loading, Meter, Notice, Poster, toast, toastError } from '../components/ui'
+import { Dialog, href, Loading, Meter, Notice, Poster, toast, toastError, useParts } from '../components/ui'
 import { changeUsername, cleanUsername, explain, supabase, syncNow, useCloud, usernameProblem } from '../lib/cloud'
 import { useEvents, useItems } from '../lib/hooks'
 import { duration, eventLabel, shortDay, TYPE_PLURAL } from '../lib/labels'
@@ -103,7 +103,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
 function Account({ onPassword }: { onPassword: () => void }) {
   const c = useCloud()
   if (!c.session) return (
-    <section className="panel account"><h2>Account</h2>
+    <section className="panel account" data-part={0}><h2>Account</h2>
       <div className="safe" data-state="local"><CloudOff size={22} /><div><strong>Only on this device</strong>
         <p>This copy isn't connected to a cloud account. Save a backup now and then.</p></div></div>
       <Link className="button" to="/settings"><Download size={18} /> Save a backup</Link></section>
@@ -111,7 +111,7 @@ function Account({ onPassword }: { onPassword: () => void }) {
   const state = c.syncing ? 'saving' : c.error ? 'failed' : c.lastSync ? 'saved' : 'waiting'
   const Icon = state === 'failed' ? CloudAlert : state === 'saved' ? CloudCheck : Cloud
   return (
-    <section className="panel account"><h2>Account</h2>
+    <section className="panel account" data-part={0}><h2>Account</h2>
       <div className="safe" data-state={state}><Icon size={22} />
         <div role="status"><strong>{{ saving: 'Saving your library', failed: 'Not saved yet', saved: 'Your library is saved', waiting: 'Waiting to save' }[state]}</strong>
           <p>{state === 'failed' ? explain(c.error!) : c.lastSync ? `Last saved ${shortDay(c.lastSync)} at ${new Date(c.lastSync).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : 'This only takes a moment.'}</p></div>
@@ -149,6 +149,7 @@ function Detail({ icon: Icon, label, children, onAdd }: { icon: LucideIcon; labe
 export function Profile() {
   const me = useProfile(), items = useItems(), events = useEvents(), { session } = useCloud()
   const [open, setOpen] = useState<'edit' | 'password'>()
+  const parts = useParts()
   if (!me || !items || !events) return <Loading />
   const now = Date.now(), { best } = streaks(events, now), edit = () => setOpen('edit')
   const known = new Map(items.map(i => [i.id, i]))
@@ -161,8 +162,9 @@ export function Profile() {
   const kinds = MEDIA_TYPES.map(type => { const all = items.filter(i => i.mediaType === type); return { type, all: all.length, done: all.filter(i => i.timesCompleted > 0).length } })
   const stats: [LucideIcon, string | number, string][] = [[LibraryBig, items.length, items.length === 1 ? 'Title' : 'Titles'], [BadgeCheck, finished, 'Finished'],
     [Hourglass, duration(minutes), 'Time spent'], [Flame, `${best} ${best === 1 ? 'day' : 'days'}`, 'Longest streak']]
+  const { at, bar } = parts('Profile', ['Details', 'Library', 'Activity', !!reviews.length && 'Reviews'])
   return (
-    <>
+    <div className="whole" data-at={at}>
       <section className="me-card" aria-label="About you">
         {me.banner ? <div className="me-cover"><Banner src={me.banner} at={me.bannerAt} />
           <div className="cover-tools"><label className="button"><ImagePlus size={18} /> Change banner<PictureInput label="Change banner" onFile={f => void swapPicture(me, 'banner', f)} /></label>
@@ -178,8 +180,9 @@ export function Profile() {
         </div>
         <dl className="stats">{stats.map(([Icon, n, label]) => <div key={label}><Icon size={22} /><dd>{n}</dd><dt>{label}</dt></div>)}</dl>
       </section>
+      {bar}
       <div className="even">
-        <section className="panel"><div className="heading"><div><h2>Personal details</h2><p className="muted small">Shown on your profile only.</p></div>
+        <section className="panel" data-part={0}><div className="heading"><div><h2>Personal details</h2><p className="muted small">Shown on your profile only.</p></div>
           <button aria-label="Edit personal details" onClick={edit}><Pencil size={16} /> Edit</button></div>
           <dl className="details">
             <Detail icon={CircleUserRound} label="Full name" onAdd={edit}>{me.name}</Detail>
@@ -188,31 +191,31 @@ export function Profile() {
             <Detail icon={Languages} label="Languages" onAdd={edit}>{!!me.languages.length && <span className="tags">{me.languages.map(l => <span key={l}>{l}</span>)}</span>}</Detail>
             <Detail icon={Quote} label="About you" onAdd={edit}>{me.bio}</Detail>
           </dl></section>
-        <section className="panel"><div className="heading"><div><h2>Your library</h2><p className="muted small">{items.length} {items.length === 1 ? 'title' : 'titles'}, {finished} finished</p></div>
+        <section className="panel" data-part={1}><div className="heading"><div><h2>Your library</h2><p className="muted small">{items.length} {items.length === 1 ? 'title' : 'titles'}, {finished} finished</p></div>
           <Link className="button" to="/library">Manage</Link></div>
           <ul className="kinds">{kinds.map(k => { const Icon = TYPE_ICONS[k.type]
             return <li key={k.type}><span className="kind-icon" data-type={k.type}><Icon size={18} /></span><Link to={`/library?type=${k.type}`}>{TYPE_PLURAL[k.type]}</Link>
               <div><span>{k.all ? <><b>{k.done}</b> of {k.all} finished</> : 'None yet'}</span><Meter part={k.all ? k.done / k.all : 0} /></div></li> })}</ul></section>
       </div>
       <div className="trio">
-        <section className="panel"><h2>Your taste</h2>
+        <section className="panel" data-part={1}><h2>Your taste</h2>
           {taste.length ? <ul className="taste">{taste.map(([g, w]) => <li key={g}><Link to={`/library?genre=${encodeURIComponent(g)}`}>{g}</Link><Meter part={w / taste[0][1]} /></li>)}</ul>
             : <p className="muted">Rate a few titles and your favourite genres will show here.</p>}</section>
-        <section className="panel"><div className="heading"><h2>Lately</h2><Link to="/history">History</Link></div>
+        <section className="panel" data-part={2}><div className="heading"><h2>Lately</h2><Link to="/history">History</Link></div>
           {recent.length ? <ul className="agenda">{recent.map(e => { const i = known.get(e.itemId)!
             return <li key={e.id}><Link to={href(i)}><Poster meta={i} /><strong>{i.title}</strong><span>{eventLabel(e, i)}, {shortDay(e.at)}</span></Link></li> })}</ul>
             : <p className="muted">What you watch and read will be listed here.</p>}</section>
         <Account onPassword={() => setOpen('password')} />
       </div>
-      <section className="panel"><h2>Milestones</h2>
+      <section className="panel" data-part={2}><h2>Milestones</h2>
         <ul className="milestones">{milestones(items, events, now).map((m, n) => { const done = m.now >= m.need, Icon = done ? BadgeCheck : ICONS[n]
           return <li key={m.name} data-done={done || undefined}><Icon size={22} /><strong>{m.name}</strong><span>{m.about}</span>
             <Meter part={Math.min(1, m.now / m.need)} /><span>{done ? 'Done' : `${m.now} of ${m.need}`}</span></li> })}</ul></section>
-      {!!reviews.length && <section className="panel"><h2>In your words</h2>
+      {!!reviews.length && <section className="panel" data-part={3}><h2>In your words</h2>
         <ul className="reviews">{reviews.map(i => <li key={i.id}><Link to={href(i)} tabIndex={-1} aria-hidden="true"><Poster meta={i} /></Link>
           <div><Link to={href(i)}>{i.title}</Link>{i.rating && <span className="muted"> {i.rating}/10</span>}<p>{i.review}</p></div></li>)}</ul></section>}
       {open === 'edit' && <EditDialog me={me} onClose={() => setOpen(undefined)} />}
       {open === 'password' && <PasswordDialog onClose={() => setOpen(undefined)} />}
-    </>
+    </div>
   )
 }

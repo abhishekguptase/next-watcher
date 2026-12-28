@@ -1,0 +1,11 @@
+// Windows only: file paths in this build pass 260 characters, and the ninja that comes with the usual CMake 3.22 stops there.
+// CMake 3.31.6 brings one that does not. It also needs long paths switched on in Windows (LongPathsEnabled).
+allprojects {
+  ['com.android.library', 'com.android.application'].each { id ->
+    plugins.withId(id) {
+      extensions.getByName('androidComponents').finalizeDsl({ android ->
+        android.externalNativeBuild.cmake.version = '3.31.6'
+      } as org.gradle.api.Action)
+    }
+  }
+}

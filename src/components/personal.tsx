@@ -48,7 +48,7 @@ export const Banner = ({ src, at = 50 }: { src?: string; at?: number }) => src
   : <div className="banner blank"><span><Camera size={26} /> Add an image</span></div>
 
 /** A row that scrolls sideways, with buttons for people without a touchpad. */
-export function Shelf({ title, link, children }: { title: string; link?: ReactNode; children: ReactNode }) {
+export function Shelf({ title, link, part, children }: { title: string; link?: ReactNode; part?: number; children: ReactNode }) {
   const row = useRef<HTMLDivElement>(null)
   const [edge, setEdge] = useState({ start: true, end: true })
   useEffect(() => {
@@ -63,7 +63,7 @@ export function Shelf({ title, link, children }: { title: string; link?: ReactNo
   }, [])
   const move = (n: number) => row.current!.scrollBy({ left: n * row.current!.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   return (
-    <section className="shelf-section">
+    <section className="shelf-section" data-part={part}>
       <div className="heading"><h2>{title}</h2>{link}
         <span className="arrows">
           <button className="icon" disabled={edge.start} aria-label={`${title}: back`} onClick={() => move(-1)}><ChevronLeft size={18} /></button>

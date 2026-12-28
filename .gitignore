@@ -1,6 +1,30 @@
+# Installed or built again from what is here
 node_modules
 dist
 dev-dist
+coverage
+*.tsbuildinfo
+.vercel
+
+# The phone app: its Android and iPhone projects are generated, and the APK goes in a GitHub Release
+mobile/.expo
+mobile/android
+mobile/ios
+mobile/build
+*.apk
+*.aab
+
+# Private: keys, and what signs the app
 .env
-.env.local
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# Left behind by tools
 *.log
+.DS_Store
+Thumbs.db

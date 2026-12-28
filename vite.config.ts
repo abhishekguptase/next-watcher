@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -30,5 +31,10 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ['tests/**/*.test.ts'] },
+  test: { projects: [
+    { extends: true, test: { name: 'web', include: ['tests/**/*.test.ts'] } },
+    // The shared library code again, on the mobile app's storage.
+    { extends: true, test: { name: 'mobile', include: ['tests/sync.test.ts', 'tests/library.test.ts'] },
+      resolve: { alias: [{ find: /^(\.\.\/src\/lib|\.|\.\.)\/db$/, replacement: fileURLToPath(new URL('tests/mobile-db.ts', import.meta.url)) }] } },
+  ] },
 })

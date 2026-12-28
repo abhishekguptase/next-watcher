@@ -3,7 +3,8 @@
 <p align="center">Everything you watch and read, in one library.</p>
 
 A personal library for everything you watch and read: movies, web series, TV, anime, manga and manhwa.
-One React codebase runs on the web (installable, works offline) and on Android through Capacitor.
+The website is React (installable, works offline). The phone app in [mobile/](mobile) is React Native. Both share the same
+tracking, sync and search code in [src/lib/](src/lib), so a library kept in an account shows up in either.
 
 ## Run it
 
@@ -21,6 +22,7 @@ It works straight away, with your library stored on the device.
 | `npm run build` | Web build in `dist/` |
 | `npm run build && npm run e2e` | Clicks through the app in Chrome, using the live TVmaze and AniList APIs |
 | `node scripts/icons.mjs` | Regenerates icons from `public/icon.svg` |
+| `node scripts/mobile-assets.mjs` | The same for the phone app |
 
 ## Movies
 
@@ -40,7 +42,28 @@ Each account can only read its own rows (row-level security). A username on its 
 the matching email only to someone who also has the password, and stops after ten wrong tries in 15 minutes. Devices work offline and sync when they
 reconnect. If two devices change the same title, the later edit wins, going by each device's clock.
 
-## Android
+## Phone app
+
+A native app for Android and iPhone, built with [Expo](https://expo.dev). It reads the same `.env`.
+
+```
+cd mobile
+npm install
+npm run apk
+```
+
+This makes `mobile/build/next-watcher.apk`, which you can copy to an Android phone and open. It needs JDK 17 and the Android SDK
+(Android Studio includes both), and on Windows also CMake 3.31.6 from its SDK Manager and long paths switched on. `npm run android` builds a development version on a connected phone or emulator and reloads as you edit.
+Building for iPhone needs a Mac (`npm run ios`) or [Expo's build service](https://docs.expo.dev/build/introduction/).
+
+- Under Authentication > URL configuration in Supabase, add `nextwatcher://login` to the redirect URLs, so links in emails open the app.
+- The app ID is `app.nextwatcher.mobile`. The APK is signed with a debug key, which is fine for your own phone; a store needs its own key.
+- Without an account, move a library over with Settings > Backup.
+- `mobile/src/platform` holds what replaces the browser: the database, settings and network. The unit tests run the sync and library rules on it too.
+
+## Android wrapper
+
+The website can also be packed into an Android app with Capacitor. It looks like the website, with all its visual styles; the phone app above is the native one.
 
 Install [Android Studio](https://developer.android.com/studio), then:
 

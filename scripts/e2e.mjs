@@ -307,6 +307,21 @@ async function tracking() {
   })
 }
 async function discovery() {
+  await step('the download page follows what is on GitHub, and nothing links to it', async () => {
+    const latest = 'https://api.github.com/repos/*/*/releases/latest', apk = 'https://github.com/x/y/next-watcher.apk'
+    const visit = async (answer, look) => {
+      const p = await context.newPage()
+      await p.route(latest, answer); await p.goto(base + 'download'); await look(p); await p.close()
+    }
+    await visit(r => r.fulfill({ json: { tag_name: 'v1.2.0', assets: [{ name: 'next-watcher.apk', size: 50 * 1048576, browser_download_url: apk }] } }), async p => {
+      await p.getByText('Version 1.2.0, 50 MB').waitFor()
+      if (await p.getByRole('link', { name: 'Download for Android' }).getAttribute('href') !== apk) throw new Error('wrong file')
+    })
+    await visit(r => r.fulfill({ status: 200, json: { tag_name: 'v1', assets: [] } }), p => p.getByRole('button', { name: 'Not released yet' }).waitFor())
+    await visit(r => r.abort(), p => p.locator('.get-go a[href$="/releases/latest/download/next-watcher.apk"]').waitFor())
+    await go('/'); await visible('Coming up')
+    if (await page.locator('a[href*="download"]').count()) throw new Error('something links to the download page')
+  })
   await step('pages have addresses of their own, and old # links still work', async () => {
     await page.goto(`${base}calendar`); await page.locator('nav .links a[aria-current]', { hasText: 'Calendar' }).waitFor()
     await page.goto(`${base}#/library?type=anime`); await page.waitForURL(`${base}library?type=anime`); await page.locator('main a[href^="/title/"]').first().click()
@@ -399,8 +414,11 @@ async function accounts() {
     const top = async t => (await page.getByRole('heading', { name: t, exact: true }).boundingBox()).y
     assert.ok(Math.abs(await top('Your week') - await top('Coming up')) < 2); assert.ok(await top('Your week') < await top('You might love')); await shot('home', true) })
   await step('phone and dark layouts fit', async () => {
+    await go('/history'); await page.locator('.diary').first().waitFor()
+    assert.equal(await page.locator('.month-short:visible, .parts:visible').count(), 0, 'phone-only parts show on a wide screen')
     await page.setViewportSize({ width: 390, height: 844 })
     await page.emulateMedia({ colorScheme: 'dark' })
+    await go('/')
     const severance = await page.locator('.hero h2 a').getAttribute('href')
     for (const p of ['/', '/library', '/discover', '/calendar', '/dashboard', '/history', '/settings', '/settings/appearance', '/collections', '/favourites', severance.slice(1)]) {
       await go(p)
@@ -413,6 +431,13 @@ async function accounts() {
       }))
       assert.ok(!clash, `${p} has overlapping text`)
       assert.ok(over <= 0, `${p} is ${over}px too wide`)
+      // Long pages are split into tabs here: each one shows something, and fits.
+      const tabs = page.locator('.parts button')
+      for (let i = 1; i < await tabs.count(); i++) {
+        await tabs.nth(i).click()
+        const seen = await page.evaluate(() => ({ any: [...document.querySelectorAll('.whole[data-at] [data-part], .even[data-at] > *, .duo[data-at] > *, .board > *')].some(e => e.getBoundingClientRect().height > 40), over: document.documentElement.scrollWidth - innerWidth }))
+        assert.ok(seen.any && seen.over <= 0, `${p}, tab ${i + 1}: ${JSON.stringify(seen)}`)
+      }
     }
     await page.getByRole('button', { name: 'More', exact: true }).click(); await page.locator('dialog').getByRole('switch', { name: 'Dark mode' }).waitFor(); await shot('phone-more')
     await page.keyboard.press('Escape')
@@ -422,6 +447,7 @@ async function accounts() {
     assert.ok(menu.x >= 0 && menu.x + menu.width <= 390 && menu.y >= 0 && menu.y + menu.height <= 844, 'the account menu is cut off')
     await page.locator('#me-menu').getByRole('link', { name: 'Profile' }).click(); await page.waitForURL(/\/profile$/); await page.locator('main h1').first().waitFor(); await shot('phone-profile')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the profile is too wide')
+    await page.locator('.parts').getByRole('button', { name: 'Activity' }).click(); await page.getByRole('heading', { name: 'Milestones' }).waitFor(); await shot('phone-activity')
   })
 }
 const groups = { tracking, discovery, accounts }

@@ -1,7 +1,7 @@
 import { Check, ExternalLink, Heart, Minus, RefreshCw, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { advance, Back, changeStatusWithToast, Chips, Confirm, Empty, Flood, Loading, metaLine, Meter, PageHead, Poster, StatusSelect, toast, toastError } from '../components/ui'
+import { advance, Back, changeStatusWithToast, Chips, Confirm, Empty, Flood, Loading, metaLine, Meter, PageHead, Poster, StatusSelect, toast, toastError, useParts } from '../components/ui'
 import { useCollections, useItem } from '../lib/hooks'
 import { leftLabel } from '../lib/labels'
 import { absolute, canAdvance, fraction, isReading, locate, unitLabel } from '../lib/progress'
@@ -39,7 +39,7 @@ function Progress({ item }: { item: Item }) {
   const start = item.seasons ? absolute(item.seasons, viewing, 0) : 0
   const grid = !reading && count != null && count <= GRID_LIMIT
   return (
-    <section className="panel progress">
+    <section className="panel progress" data-part={0}>
       <div className="heading"><h2>{item.progress ? `Last ${reading ? 'read' : 'watched'}: ${unitLabel(item, item.progress)}` : 'Not started'}</h2>
         <span className="muted">{leftLabel(item)}</span></div>
       {!!item.total && <Meter part={fraction(item) ?? 0} />}
@@ -102,7 +102,7 @@ function AutoText({ label, value, rows, placeholder, onSave }: {
 
 function Journal({ item }: { item: Item }) {
   return (
-    <section className="panel">
+    <section className="panel" data-part={1}>
       <h2>Your rating and review</h2>
       <div className="rating" role="group" aria-label="Rating out of 10">
         {Array.from({ length: 10 }, (_, i) => i + 1).map(n => (
@@ -124,7 +124,7 @@ function Lists({ item }: { item: Item }) {
   const collections = useCollections() ?? []
   const [name, setName] = useState('')
   return (
-    <section className="panel">
+    <section className="panel" data-part={2}>
       <h2>Collections</h2>
       {collections.map(c => <label key={c.id} className="check"><input type="checkbox" checked={c.itemIds.includes(item.id)}
         onChange={() => void toggleInCollection(c.id, item.id)} /> {c.name}</label>)}
@@ -146,6 +146,7 @@ export function Title() {
   const tint = useTint(item ?? { mediaType: 'manga' })
   const [confirming, setConfirming] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
+  const parts = useParts()
   if (item === undefined) return <Loading />
   if (!item) return <><PageHead title="Title not found" /><Empty title="This title isn't in your library"><Link className="button primary" to="/library">Open library</Link></Empty></>
   const refresh = async () => {
@@ -156,6 +157,7 @@ export function Title() {
       toast('Details updated')
     } catch (e) { toastError(e) } finally { setRefreshing(false) }
   }
+  const { at, bar } = parts('Sections', [item.mediaType !== 'movie' && 'Progress', 'Review', item.mediaType === 'movie' ? 'Collections' : 'Details'])
   return (
     <article className="title-page" data-tint style={tint}>
       <Flood meta={item} className="title-band">
@@ -180,10 +182,11 @@ export function Title() {
             <Heart size={18} /> Favourite</button>
         </div>
       </Flood>
-      <div className="even">
+      {bar}
+      <div className="even" data-at={at}>
         {item.mediaType !== 'movie' && <Progress item={item} />}
         <Journal item={item} />
-        {item.mediaType !== 'movie' && <section className="panel">
+        {item.mediaType !== 'movie' && <section className="panel" data-part={2}>
           <h2>Release day</h2>
           <select aria-label="Release day" value={item.releaseDay ?? ''} onChange={e =>
             void updateItem(item.id, { releaseDay: e.target.value === '' ? undefined : Number(e.target.value) })}>

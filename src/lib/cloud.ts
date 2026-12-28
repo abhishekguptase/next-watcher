@@ -1,25 +1,11 @@
-import { createClient, type Session } from '@supabase/supabase-js'
+import type { Session } from '@supabase/supabase-js'
 import { useSyncExternalStore } from 'react'
+import { isOffline, onWake, remember, returnTo, supabase } from './platform'
 import { noteAccount, syncProfile, type ProfileCloud } from './profile'
 import { onLocalChange } from './store'
 import { clearDevice, OtherAccountError, syncOnce, type Cloud } from './sync'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const key = import.meta.env.VITE_SUPABASE_KEY
-
-/** Set while someone is logged in without "Remember me". The cookie of the same name goes when the browser closes. */
-const BRIEF = 'nexus.brief'
-if (url && typeof document !== 'undefined' && localStorage.getItem(BRIEF) && !document.cookie.includes(`${BRIEF}=`)) {
-  localStorage.removeItem(`sb-${new URL(url).hostname.split('.')[0]}-auth-token`) // the name Supabase keeps a session under
-  localStorage.removeItem(BRIEF)
-}
-/** Whether the next session should outlast this browser session. */
-export function remember(yes: boolean) {
-  if (yes) localStorage.removeItem(BRIEF); else localStorage.setItem(BRIEF, '1')
-  document.cookie = `${BRIEF}=1; path=/; SameSite=Lax${yes ? '; max-age=0' : ''}`
-}
-
-export const supabase = url && key ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
+export { remember, returnTo, supabase }
 
 interface CloudState {
   /** False until we know whether someone is signed in. */
@@ -103,9 +89,8 @@ export function syncNow(): Promise<void> {
       } while (again && state.session)
       setCloud({ lastSync: Date.now(), error: undefined, otherAccount: false })
     } catch (e) {
-      const offline = !navigator.onLine
       setCloud({
-        error: offline ? 'You\'re offline. Changes will sync when you reconnect.' : (e as Error).message,
+        error: isOffline() ? 'You\'re offline. Changes will sync when you reconnect.' : (e as Error).message,
         otherAccount: e instanceof OtherAccountError,
       })
     } finally {
@@ -125,9 +110,7 @@ export function startCloud() {
   })
   let timer: ReturnType<typeof setTimeout>
   onLocalChange(() => { clearTimeout(timer); timer = setTimeout(syncNow, 1500) })
-  addEventListener('online', () => void syncNow())
-  document.addEventListener('visibilitychange', () => void syncNow())
-  setInterval(() => { if (!document.hidden) void syncNow() }, 120_000)
+  onWake(() => void syncNow())
 }
 
 // ---- Accounts ----
@@ -169,8 +152,6 @@ export async function usernameFree(name: string): Promise<boolean | undefined> {
   return error ? undefined : data as boolean
 }
 
-/** Where links in emails lead: always the front page, which is the address Supabase is told to allow. */
-export const returnTo = () => `${location.origin}/`
 /** True when the person still has to confirm their email. */
 export async function signUp(p: { email: string; password: string; username: string; name: string }) {
   const { data, error } = await supabase!.auth.signUp({ email: p.email, password: p.password,

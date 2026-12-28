@@ -1,5 +1,8 @@
 /* Phones. Loaded last, so it can lay out again what the other two files drew.
    A slim bar on top says where you are and holds search and your account; the pages sit under your thumb. */
+/* Tabs that split a long page. Wide screens have room for all of it. */
+.parts, .date > .month-short { display: none }
+.whole { display: contents }
 .sheet-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) }
 
 @media (max-width: 760px) {
@@ -38,7 +41,7 @@
   .toasts { inset: auto .75rem calc(var(--foot) + .75rem) }
 
   /* What every page shares */
-  .page { padding: calc(var(--top) + .5rem) var(--gutter) calc(var(--foot) + 1.5rem); gap: 1.25rem }
+  .page { padding: calc(var(--top) + .5rem) var(--gutter) calc(var(--foot) + 1.5rem); gap: 1rem }
   .page-head { min-height: 48px; gap: var(--s2) }
   .page-head .controls { flex-wrap: nowrap; gap: .375rem }
   .page-head .controls > :is(button, select):not(.icon, :has(> .roomy)) { padding-left: .875rem; font-size: var(--t-sm) }
@@ -56,6 +59,16 @@
   .empty { padding: 1.5rem 1.25rem }
   .empty h2 { font-size: 1.5rem }
 
+  /* One section at a time, picked from the tabs */
+  .parts { display: flex; align-items: center; border-bottom: 1px solid var(--line); margin-inline: calc(-1 * var(--gutter)); padding-right: var(--gutter) }
+  .parts .chips { flex: 1; min-width: 0; margin: 0; border: 0 }
+  .parts > a { flex: none; display: flex; align-items: center; min-height: var(--hit); padding-left: var(--s3); font-size: var(--t-sm); font-weight: 600; text-decoration: none }
+  .shelf-section[data-part] > .heading { display: none }
+  [data-at='0'] [data-part]:not([data-part='0']), [data-at='1'] [data-part]:not([data-part='1']), [data-at='2'] [data-part]:not([data-part='2']), [data-at='3'] [data-part]:not([data-part='3']),
+  [data-at='4'] [data-part]:not([data-part='4']), [data-at='5'] [data-part]:not([data-part='5']), [data-at='6'] [data-part]:not([data-part='6']), [data-at='7'] [data-part]:not([data-part='7']) { display: none }
+  .board[data-at='0'] > :not(:nth-child(1), :nth-child(7)), .board[data-at='1'] > :not(:nth-child(2)), .board[data-at='2'] > :not(:nth-child(3)),
+  .board[data-at='3'] > :not(:nth-child(4), :nth-child(6)), .board[data-at='4'] > :not(:nth-child(5), :nth-child(8)) { display: none }
+
   /* Posters: three across, and the button on them small to look at but full size to press */
   .poster-blank { font-size: 1.0625rem }
   .shelf-section { gap: var(--s2) }
@@ -63,7 +76,7 @@
   .arrows { display: none }
   .shelf { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x proximity; grid-auto-columns: 7.75rem; gap: 0 var(--s3) }
   .shelf > * { scroll-snap-align: start }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: 1.125rem var(--s3) }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); gap: .875rem var(--s3) }
   .grid > * { padding-bottom: 0 }
   .shelf { grid-template-rows: auto }
   :is(.grid, .shelf) :is(.addable, .card, button.card, .loved) { grid-row: auto; grid-template-rows: none; align-content: start }
@@ -88,7 +101,12 @@
   .hello h1 { font-size: 1.5rem }
   .hello p { margin-top: 0; font-size: var(--t-sm) }
   .hello button { padding-inline: .875rem; font-size: var(--t-sm) }
-  .home { gap: 1.25rem }
+  .home, .whole .duo, .whole > :is(.even, .trio) { display: contents }
+  .whole > .home > .even { order: 1; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 88%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter) }
+  .home > .even > * { scroll-snap-align: start }
+  .home .agenda a { grid-template-columns: 36px minmax(0, 1fr); padding-block: .25rem }
+  .home .agenda { gap: 0 }
+  .memory { order: 2 }
   .hero { grid-template: minmax(0, 1fr) auto minmax(0, 1fr) auto / minmax(0, 1fr) 9.5rem; gap: .375rem var(--s2); height: auto; padding: 1rem }
   .hero-text { display: contents }
   .hero-text > * { grid-column: 1 }
@@ -97,7 +115,7 @@
   .hero .amount { grid-row: 3; padding-right: var(--s3); align-self: start; flex-wrap: wrap; gap: .375rem }
   .hero .amount .meter { flex: 1 1 100%; height: 6px }
   .blurb { display: none }
-  .hero .fan { --card: 5.75rem; grid-area: 1 / 2 / 4 / 3; height: 11rem }
+  .hero .fan { --card: 5.25rem; grid-area: 1 / 2 / 4 / 3; height: 9.25rem }
   .hero .controls { grid-area: 4 / 1 / 5 / -1; display: grid }
   .hero .controls:has(.primary) a { display: none }
   .hero .controls > * { min-height: 48px }
@@ -122,7 +140,8 @@
   .toolbar > :is(.sort, .heart, .switch) { order: 2 }
   .toolbar .sort { flex: 1 1 calc(100% - 9.5rem); min-width: 0; font-size: var(--t-sm) }
   .filter-panel { order: 3; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); padding: 1rem; margin: 0 }
-  .count { min-height: 0; margin-block: -.375rem }
+  .count { min-height: 0; margin-block: -.25rem }
+  .count:not(:has(.link)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
   .count .link { min-height: var(--hit); margin-block: -.75rem }
   .ledger li { grid-template-columns: minmax(0, 1fr) var(--hit); gap: 0 var(--s3) }
   .ledger li > select { grid-column: 1; margin-left: 60px; width: auto; font-size: var(--t-sm) }
@@ -140,10 +159,11 @@
   .lead .controls > .primary { flex: 1 }
   .lead .controls svg { display: none }
   .genre-pick { grid-template-columns: minmax(0, 1fr) }
+  .genre-pick h3 { display: none }
 
   /* A title: poster and name side by side, then everything else at full width */
   .title-page { gap: var(--s3) }
-  .title-band { grid-template: auto auto auto auto minmax(0, 1fr) auto auto auto / 6.75rem minmax(0, 1fr); gap: var(--s2) var(--s4); padding: .75rem 1rem 1rem }
+  .title-band { grid-template: auto auto auto auto minmax(0, 1fr) auto auto auto / 5.5rem minmax(0, 1fr); gap: var(--s2) var(--s4); padding: .75rem 1rem 1rem }
   .band-bar { grid-area: 1 / 1 / 2 / -1; gap: .375rem }
   .title-band > .poster { grid-area: 2 / 1 / 6 / 2 }
   .title-head { display: contents }
@@ -171,7 +191,8 @@
   .cover.bare { font-size: var(--t-xs) }
   .tile-text { gap: .25rem; padding: .75rem 1rem }
   .tile-text strong { font-size: 1.0625rem }
-  .ideas { grid-template-columns: minmax(0, 1fr); gap: var(--s2) }
+  .ideas { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 86%; gap: var(--s2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter) }
+  .ideas li { scroll-snap-align: start }
   .collection-band, .collection-band.favourites { grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) 8.75rem; gap: var(--s3) var(--s2); padding: 1rem; min-height: 0 }
   .collection-band.favourites { grid-template-rows: minmax(0, 1fr) auto auto }
   .collection-band .fan { --card: 5.25rem; grid-area: 1 / 2 / 3 / 3; height: 9.5rem }
@@ -180,20 +201,23 @@
   .collection-head { align-content: center }
   .collection-head h1 { font-size: 1.75rem }
   .collection-head p { font-size: var(--t-sm) }
-  .collection-band > :is(.amount, .controls, .band-facts) { grid-column: 1 / -1 }
+  .collection-band > :is(.amount, .controls) { grid-column: 1 / -1 }
   .collection-band .amount { flex-wrap: wrap; gap: var(--s2) }
   .collection-band .amount .meter { flex: 1 1 100%; height: 6px }
   .collection-band .controls > .primary { flex: 1 }
-  .band-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--s3) }
-  .band-facts dd { font-size: 1.25rem }
+  .collection-band > .band-facts { display: none }
 
-  /* History: one running list, with the day held at the top while you pass through it */
-  .diary.split { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none }
-  .diary .date { position: sticky; top: var(--top); z-index: 1; gap: var(--s3); min-height: var(--hit); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line) }
-  .date span { font-size: 1.5rem }
-  .date > span + span { flex: 1; display: flex; justify-content: space-between; align-items: baseline; font-size: .9375rem }
-  .diary .agenda { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: var(--s1) }
-  .diary .agenda a { grid-template-columns: 34px minmax(0, 1fr); gap: 0 var(--s3) }
+  /* History: the day on the left, what you finished beside it */
+  .page:has(> .diary) { gap: 0 }
+  .page:has(> .diary) > .chips { margin-block: var(--s2) }
+  .diary.split { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0 var(--s3); padding: .375rem 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; backdrop-filter: none }
+  .diary .date { position: sticky; top: calc(var(--top) + .25rem); display: grid; justify-items: center; gap: 0; padding-top: .5rem }
+  .date span { min-width: 0; font-size: 1.375rem }
+  .diary .date > .month-short { display: block; font: 500 var(--t-xs)/1.3 var(--text); color: var(--muted) }
+  .diary .date > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .diary .agenda { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .diary .agenda a { grid-template-columns: 32px minmax(0, 1fr); gap: 0 var(--s3); padding-block: .25rem }
+  .diary ~ button { margin-top: var(--s3) }
 
   /* Calendar */
   .month { gap: 4px }
@@ -222,13 +246,13 @@
   /* Profile */
   .milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) }
   .banner { height: 8.5rem }
-  .me-cover .banner, label.me-cover .banner { height: 9.5rem }
+  .me-cover .banner, label.me-cover .banner { height: 7.5rem }
   .me-body { grid-template-columns: minmax(0, 1fr) auto; padding: 0 1rem 1rem; gap: var(--s3) }
   .me-photo { justify-self: start; margin-top: -3rem }
   .me-photo .avatar { width: 6rem; font-size: 2.5rem }
   .me-body > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; padding: 0 }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .stats > div { justify-content: start; padding: .75rem 1rem }
+  .stats > div { justify-content: start; padding: .5rem 1rem }
   .stats > div:nth-child(3) { border-left: 0 }
   .stats > div:nth-child(n + 3) { border-top: 1px solid var(--line) }
   .details > div { grid-template-columns: 8rem minmax(0, 1fr); gap: var(--s3) }
@@ -237,7 +261,9 @@
   /* Settings and Appearance */
   .panel .inline { max-width: none }
   .tiles.palettes, .tiles.fonts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2) }
-  .tiles:not(.palettes, .fonts) { gap: var(--s2) }
+  .tiles.looks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) }
+  .looks .tile-name { padding: 0; text-align: center; font-size: var(--t-xs) }
+  .looks .tile-name small { display: none }
   .sample { height: 5.5rem }
   .sample > span { padding: 10px; gap: 5px }
   .sample b { height: 16px }

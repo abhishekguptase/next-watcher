@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Columns, Heatmap, hours, Rows, Timeline } from '../components/charts'
 import { Goal } from '../components/personal'
-import { Empty, href, Loading, PageHead, Poster } from '../components/ui'
+import { Empty, href, Loading, PageHead, Poster, useParts } from '../components/ui'
 import { useEvents, useItems } from '../lib/hooks'
 import { duration, statusLabel, TYPE_PLURAL } from '../lib/labels'
 import { dashboard, finishedIn, heatmap, streaks, type Range } from '../lib/stats'
@@ -15,6 +15,7 @@ export function Dashboard() {
   const events = useEvents()
   const now = Date.now(), thisYear = new Date().getFullYear()
   const [range, setRange] = useState<Range>(`${thisYear}`)
+  const parts = useParts()
   if (!items || !events) return <Loading />
   if (!items.length) return <><PageHead title="Dashboard" /><Empty title="Nothing to count yet"><p>Add a few titles, and your hours, streaks and favourites will build up here.</p>
     <Link className="button primary" to="/discover">Find a title</Link></Empty></>
@@ -30,6 +31,7 @@ export function Dashboard() {
   const busiest = s.weekdays.reduce((a, d) => (d.value > a.value ? d : a))
   const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
   const span = { '7': 'the last 7 days', '30': 'the last 30 days', all: 'all time' }[range as string] ?? range
+  const { at, bar } = parts('Charts', ['Time', 'Goal', 'Past year', 'Taste', 'Library'])
   return (
     <>
       <PageHead title="Dashboard"><select aria-label="Period" value={range} onChange={e => setRange(e.target.value as Range)}>
@@ -43,7 +45,8 @@ export function Dashboard() {
         <div><dt>Current streak</dt><dd>{days(run.current)}</dd><dd className="versus">Longest: {days(run.best)}</dd></div>
       </dl>
       {range === 'all' && <p className="muted small">All-time totals include titles you'd finished before adding them. The charts by date only know what was logged here.</p>}
-      <div className="board">
+      {bar}
+      <div className="board" data-at={at}>
         <Timeline title={`Hours in ${span}`} slots={s.slots} />
         <section className="panel"><h2>Goal for {thisYear}</h2><Goal finished={finishedIn(events, thisYear)} year={thisYear} />
           <h2>Most of your time</h2>

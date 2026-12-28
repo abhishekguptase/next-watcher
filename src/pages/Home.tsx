@@ -5,7 +5,7 @@ import { AddDialog } from '../components/AddDialog'
 import { hours } from '../components/charts'
 import { FIND } from '../components/Finder'
 import { Fan, Goal, PickDialog, Shelf, SuggestionCard, turnDown, TypeFan, useAdder } from '../components/personal'
-import { Empty, Flood, href, Loading, metaLine, Meter, nextUp, Poster, TitleCard } from '../components/ui'
+import { Empty, Flood, href, Loading, metaLine, Meter, nextUp, Poster, TitleCard, useParts } from '../components/ui'
 import { useCloud } from '../lib/cloud'
 import { useEvents, useItems, useReleases } from '../lib/hooks'
 import { dayKey, duration, shortDay, soonLabel } from '../lib/labels'
@@ -101,6 +101,7 @@ export function Home() {
   const { added, add } = useAdder()
   const [open, setOpen] = useState<Meta>()
   const [picking, setPicking] = useState(false)
+  const parts = useParts()
   if (!items || !events || !month || !releases || !me) return <Loading />
   if (!items.length) return cloud.session && !cloud.lastSync && !cloud.error ? <p className="late muted" role="status">Fetching your library</p> : <Welcome name={me.name} />
   const last = new Map<string, number>()
@@ -118,8 +119,10 @@ export function Home() {
   const rest = current.slice(1)
   const then = memory(items, events, now)
   const ideas = recs.all.filter(r => (!byId.has(itemId(r.meta)) || added.has(itemId(r.meta))) && !me.hidden.includes(itemId(r.meta))).slice(0, 14)
+  const { at, bar } = parts('Shelves', [!!rest.length && 'Keep going', !!want.length && 'Your list', !!ideas.length && 'For you'],
+    n => <Link to={['/library?status=active', '/library?status=want', '/discover'][n]}>See all</Link>)
   return (
-    <>
+    <div className="whole" data-at={at}>
       <header className="hello">
         <div><h1>{greeting()}{me.name && `, ${me.name.split(' ')[0]}`}</h1>
           <p>{headline(releases, byId, streaks(events, now).current, current.filter(canAdvance).length)}</p></div>
@@ -129,22 +132,23 @@ export function Home() {
         {current.length ? <Stage items={current.slice(0, 3)} soon={soon} /> : <Empty title="Nothing on the go">
           <p>Set a title to Watching or Reading and it will wait for you here.</p>
           <Link className="button primary" to="/library?status=want">Choose from your list</Link></Empty>}
+        {bar}
         {(!!rest.length || !!want.length) && <div className="duo">
-          {!!rest.length && <Shelf title="Keep going" link={<Link to="/library?status=active">See all</Link>}>{rest.map(i => <TitleCard key={i.id} item={i} next />)}</Shelf>}
-          {!!want.length && <Shelf title="Waiting on your list" link={<Link to="/library?status=want">See all</Link>}>{want.map(i => <TitleCard key={i.id} item={i} />)}</Shelf>}
+          {!!rest.length && <Shelf part={0} title="Keep going" link={<Link to="/library?status=active">See all</Link>}>{rest.map(i => <TitleCard key={i.id} item={i} next />)}</Shelf>}
+          {!!want.length && <Shelf part={1} title="Waiting on your list" link={<Link to="/library?status=want">See all</Link>}>{want.map(i => <TitleCard key={i.id} item={i} />)}</Shelf>}
         </div>}
         <div className="even">
           <Week items={items} events={events} />
           <ComingUp releases={month} byId={byId} want={want} />
         </div>
       </div>
-      {!!ideas.length && <Shelf title="You might love" link={<Link to="/discover">For you</Link>}>{ideas.map(r => { const id = itemId(r.meta)
+      {!!ideas.length && <Shelf part={2} title="You might love" link={<Link to="/discover">For you</Link>}>{ideas.map(r => { const id = itemId(r.meta)
         return <SuggestionCard key={id} meta={r.meta} reason={r.reason} owned={byId.has(id)} busy={added.has(id)} onAdd={() => void add(r.meta)} onOpen={() => setOpen(r.meta)} onHide={() => turnDown(r.meta)} /> })}</Shelf>}
       {then && <section className="memory" aria-label="From your history"><Link to={href(then.item)} tabIndex={-1} aria-hidden="true"><Poster meta={then.item} /></Link>
         <div><h2>{then.when}, you finished <Link to={href(then.item)}>{then.item.title}</Link></h2>
           <p>{then.item.review ? `"${then.item.review}"` : then.item.rating ? `You gave it ${then.item.rating} out of 10.` : 'Still thinking about it?'}</p></div></section>}
       {open && <AddDialog meta={open} onClose={() => setOpen(undefined)} />}
       {picking && <PickDialog recs={recs.results} onClose={() => setPicking(false)} />}
-    </>
+    </div>
   )
 }

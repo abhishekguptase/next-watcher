@@ -27,6 +27,7 @@ import { Calendar } from './pages/Calendar'
 import { CollectionPage, Collections } from './pages/Collections'
 import { Dashboard } from './pages/Dashboard'
 import { Discover } from './pages/Discover'
+import { Download } from './pages/Download'
 import { Favourites } from './pages/Favourites'
 import { History } from './pages/History'
 import { Home } from './pages/Home'
@@ -119,11 +120,13 @@ function Shell() {
   }, [pathname])
   const own = name ? `${name}'s library` : ''
   useEffect(() => {
-    const page = pathname === '/profile' ? 'Profile' : [...MAIN, ...MINE].find(([to]) => to !== '/' && pathname.startsWith(to))?.[1]
+    const page = pathname === '/profile' ? 'Profile' : pathname.startsWith('/download') ? 'Download' : [...MAIN, ...MINE].find(([to]) => to !== '/' && pathname.startsWith(to))?.[1]
     document.title = page ? `${page} | Next Watcher` : 'Next Watcher'
   }, [pathname])
   // Addresses used to look like /#/library. Links saved back then still open the right page.
   if (hash.startsWith('#/')) return <Navigate to={hash.replace(/^#\/+/, '/')} replace />
+  // Open to anyone, and only found by its address.
+  if (/^\/download\/?$/.test(pathname)) return <Download />
   if (pathname === '/login') return <><Login /><Toasts /></>
   if (cloud.recovering) return <Navigate to="/login" replace />
   // A new device starts at the login page. One that already holds a library never gets locked out of it.
