@@ -30,7 +30,7 @@ export function AuthArt() {
   }, [])
   const type = MEDIA_TYPES[on]
   return (
-    <aside className="login-art" data-on={type} aria-label="About Next Watcher">
+    <aside className="login-art" data-on={type} aria-label="About Entertainex">
       <div className="fan type-fan" aria-hidden="true">{MEDIA_TYPES.map(t => (
         <span key={t} className="fan-card" data-up={t === type || undefined}><svg viewBox="0 0 200 300">{SCENE[t]}<text x="16" y="38" fill={PALE.has(t) ? '#fff' : '#14264f'}>{TYPE_PLURAL[t]}</text></svg></span>))}</div>
       <div><p aria-hidden="true">Every <span className="turn-word" key={type}>{ONE[type]}</span><br />on one shelf.</p>

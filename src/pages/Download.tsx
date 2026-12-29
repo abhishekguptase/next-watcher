@@ -2,7 +2,7 @@ import { ArrowDownToLine, CalendarDays, Check, Compass, House, LibraryBig, Menu 
 import { useEffect, useRef, useState } from 'react'
 import app from '../app.json'
 import { SCENE } from '../components/AuthArt'
-import { Wordmark } from '../components/ui'
+import { Wordmark } from '../components/Logo'
 import type { MediaType } from '../lib/types'
 
 const Art = ({ type }: { type: MediaType }) => <svg viewBox="0 0 200 300">{SCENE[type]}</svg>
@@ -63,7 +63,7 @@ function Get() {
 export function Download() {
   return (
     <main className="get" tabIndex={-1}>
-      <header><a href="/" className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></a></header>
+      <header><a href="/" className="login-brand"><Wordmark /></a></header>
       <section>
         <div className="get-words">
           <h1>Your library, in your pocket</h1>

@@ -90,7 +90,7 @@ it('restores a backup, including titles deleted since', async () => {
   expect(await importBackup(backup)).toBe(2)
   expect(await db.items.get(id)).toMatchObject({ deleted: false, progress: 2, dirty: 1 })
   expect(await importBackup(backup.replace('"next-watcher"', '"nexus"'))).toBe(0) // the app's first name: read, with nothing newer in it
-  await expect(importBackup('{"app":"other"}')).rejects.toThrow('not a Next Watcher backup')
+  await expect(importBackup('{"app":"other"}')).rejects.toThrow('not an Entertainex backup')
 })
 
 function fakeProfiles(data: object = {}, updated_at = 1) {

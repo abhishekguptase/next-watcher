@@ -102,15 +102,15 @@ const SYNCED = ['items', 'collections', 'events'] as const
 export async function exportBackup() {
   const [items, collections, events] = await Promise.all(SYNCED.map(t => db.table(t).filter(r => !r.deleted).toArray()))
   const profile = (await db.meta.get('profile'))?.value
-  return JSON.stringify({ app: 'next-watcher', version: 1, profile, items, collections, events }, null, 1)
+  return JSON.stringify({ app: 'next-watcher' /* the earlier name, which every copy of the app can read */, version: 1, profile, items, collections, events }, null, 1)
 }
 
 /** Merges a backup in; whichever copy of a record is newer wins. Returns records written. Backups from when the app was called Nexus count too. */
 export async function importBackup(text: string) {
   let data: Record<string, unknown>
-  try { data = JSON.parse(text) } catch { throw new Error('That file is not a Next Watcher backup.') }
+  try { data = JSON.parse(text) } catch { throw new Error('That file is not an Entertainex backup.') }
   if (!['next-watcher', 'nexus'].includes(data?.app as string) || !SYNCED.every(t => Array.isArray(data[t]))) {
-    throw new Error('That file is not a Next Watcher backup.')
+    throw new Error('That file is not an Entertainex backup.')
   }
   let written = 0
   await db.transaction('rw', db.items, db.collections, db.events, db.meta, async () => {

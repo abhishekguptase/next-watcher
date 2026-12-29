@@ -19,7 +19,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Next Watcher', short_name: 'Next Watcher', description: 'Everything you watch and read, in one library.',
+        name: 'Entertainex', short_name: 'Entertainex', description: 'Everything you watch and read, in one library.',
         id: '/', start_url: '/home',
         theme_color: '#2457d6', background_color: '#2457d6', display: 'standalone',
         icons: [

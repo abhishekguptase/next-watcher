@@ -1,5 +1,5 @@
 <p align="center"><img src="public/icon.svg" width="88" alt=""></p>
-<h1 align="center">Next Watcher</h1>
+<h1 align="center">Entertainex</h1>
 <p align="center">Everything you watch and read, in one library.</p>
 
 A personal library for everything you watch and read: movies, web series, TV, anime, manga and manhwa.

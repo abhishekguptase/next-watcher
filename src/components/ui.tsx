@@ -5,13 +5,11 @@ import { canAdvance, fraction, isReading, unitLabel } from '../lib/progress'
 import { leftLabel, positionLabel, statusLabel, TYPE_LABEL } from '../lib/labels'
 import { STATUSES, type Item, type MediaType, type Meta, type Status } from '../lib/types'
 import { setProgress, setStatus } from '../lib/store'
-import { saveSettings, useDark } from '../lib/settings'
+import { useDark } from '../lib/settings'
+import { changeTheme } from '../lib/turn'
 import { learnTint, useTint } from '../lib/tint'
 
 // ---- Page furniture ----
-
-/** The app's name, dressed in the chosen font and palette. */
-export const Wordmark = () => <span className="wordmark">Next <span>Watcher</span></span>
 
 /** Every page opens with one of these: the title on the left, the page's actions on the right. */
 export function PageHead({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
@@ -34,7 +32,7 @@ export function Back({ to }: { to: string }) {
 export function ThemeToggle({ wide }: { wide?: boolean }) {
   const dark = useDark(), Icon = dark ? Sun : Moon
   return <button className={wide ? 'theme-row' : 'icon theme'} role="switch" aria-checked={dark} aria-label="Dark mode" title={dark ? 'Switch to light' : 'Switch to dark'}
-    onClick={() => saveSettings({ theme: dark ? 'light' : 'dark' })}>{wide ? <><Moon size={20} /> Dark mode <span className="knob" /></> : <Icon size={20} />}</button>
+    onClick={e => changeTheme(dark ? 'light' : 'dark', e.currentTarget)}>{wide ? <><Moon size={20} /> Dark mode <span className="knob" /></> : <Icon size={20} />}</button>
 }
 
 /** Fades in only if reading the library takes long enough to notice. */

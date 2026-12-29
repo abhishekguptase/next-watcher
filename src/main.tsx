@@ -14,13 +14,15 @@ import { StrictMode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { Avatar, LEAVE } from './components/personal'
-import { Confirm, Dialog, Empty, Loading, Notice, PageHead, ThemeToggle, toast, Toasts, Wordmark } from './components/ui'
+import { Confirm, Dialog, Empty, Loading, Notice, PageHead, ThemeToggle, toast, Toasts } from './components/ui'
+import { Wordmark } from './components/Logo'
 import { FIND, Finder } from './components/Finder'
 import { logOut, startCloud, supabase, syncNow, useCloud } from './lib/cloud'
 import { useItems } from './lib/hooks'
 import { useProfile } from './lib/profile'
 import { refreshReleases } from './lib/releases'
 import { applyTheme } from './lib/settings'
+import { followDevice } from './lib/turn'
 import { clearDevice, unsyncedCount } from './lib/sync'
 import { Appearance } from './pages/Appearance'
 import { Calendar } from './pages/Calendar'
@@ -121,7 +123,7 @@ function Shell() {
   const own = name ? `${name}'s library` : ''
   useEffect(() => {
     const page = pathname === '/profile' ? 'Profile' : pathname.startsWith('/download') ? 'Download' : [...MAIN, ...MINE].find(([to]) => to !== '/home' && pathname.startsWith(to))?.[1]
-    document.title = page ? `${page} | Next Watcher` : 'Next Watcher'
+    document.title = page ? `${page} | Entertainex` : 'Entertainex'
   }, [pathname])
   // The website's front page is a page of its own (index.html). In the Android wrapper, or offline, the app may still be opened there.
   if (pathname === '/') return <Navigate to={`/home${location.search}${location.hash}`} replace />
@@ -154,7 +156,7 @@ function Shell() {
     <div className="shell">
       <button className="skip" onClick={() => main.current?.focus()}>Skip to content</button>
       <nav aria-label="Main">
-        <Link to="/home" className="brand" title="Next Watcher"><img src="/icon.svg" alt="" /> <span><Wordmark />{own && <small>{own}</small>}</span></Link>
+        <Link to="/home" className="brand" title="Entertainex"><Wordmark>{own && <small>{own}</small>}</Wordmark></Link>
         <div className="links">{MAIN.map(l => link(l, l[3] ? '' : 'desktop'))}<hr />{MINE.map(l => link(l, 'desktop'))}</div>
         <section className="foot" aria-label="Your account">{foot}</section>
         <div className="tools"><button className="find" aria-label="Find or add a title" onClick={() => setFinding(true)}><Search size={20} /> <span>Find or add</span> <kbd aria-hidden="true">/</kbd></button>
@@ -197,7 +199,7 @@ function Shell() {
 applyTheme()
 // Posters are now stored in a form whose colours can be read; drop the old copies.
 if ('caches' in window) void caches.delete('posters')
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme)
+followDevice()
 startCloud()
 void refreshReleases()
 // Ask the browser not to evict the library when storage runs low.

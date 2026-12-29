@@ -2,7 +2,8 @@ import { AtSign, Eye, EyeOff, LockKeyhole, Mail, UserRound, type LucideIcon } fr
 import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { AuthArt } from '../components/AuthArt'
-import { Notice, toast, Wordmark } from '../components/ui'
+import { Notice, toast } from '../components/ui'
+import { Wordmark } from '../components/Logo'
 import { cleanUsername, explain, logIn, remember, returnTo, setCloud, signUp, supabase, useCloud, usernameFree, usernameProblem } from '../lib/cloud'
 import { useDebounced } from '../lib/hooks'
 import { passwordStrength, STRENGTH } from '../lib/password'
@@ -116,12 +117,12 @@ export function Login() {
     <main className="login" tabIndex={-1}>
       <AuthArt />
       <div className="login-form"><div className="login-box">
-        <div className="login-top"><a href="/" className="login-brand"><img src="/icon.svg" alt="" /> <Wordmark /></a>
+        <div className="login-top"><a href="/" className="login-brand"><Wordmark /></a>
           {supabase && mode !== 'recover' && <div className="login-tabs" role="tablist" aria-label="Log in or sign up">
             <button type="button" role="tab" aria-selected={mode !== 'up'} onClick={() => go('in')}>Log in</button>
             <button type="button" role="tab" aria-selected={mode === 'up'} onClick={() => go('up')}>Sign up</button></div>}</div>
         <header><h1>{supabase ? TITLE[mode] : 'Welcome'}</h1>
-          {message ? <Notice failed={message.failed}>{message.text}</Notice> : <p className="muted">{supabase ? ABOUT[mode] : "This copy of Next Watcher isn't connected to a cloud account, so your library stays on this device. The README explains how to connect it."}</p>}</header>
+          {message ? <Notice failed={message.failed}>{message.text}</Notice> : <p className="muted">{supabase ? ABOUT[mode] : "This copy of Entertainex isn't connected to a cloud account, so your library stays on this device. The README explains how to connect it."}</p>}</header>
         {supabase && <form className="stack" onSubmit={submit} onInvalidCapture={invalid} key={mode}
           onInput={e => { const { name } = e.target as HTMLInputElement; if (errors[name]) setErrors({ ...errors, [name]: undefined }) }}>
           {mode === 'in' && <Entry label="Username or email" icon={UserRound} error={errors.who} name="who" placeholder="Enter username or email" autoFocus={fine} autoComplete="username" autoCapitalize="none" spellCheck={false} />}

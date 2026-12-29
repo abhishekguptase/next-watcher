@@ -86,7 +86,7 @@ async function add(term, title, status, type = '') {
 async function setup() {
   await step('starts at log in, and can be used without an account', async () => {
     await go('/home'); await page.getByLabel('Username or email').waitFor(); await shot('login')
-    assert.equal(await page.getByRole('link', { name: 'Next Watcher' }).getAttribute('href'), '/')
+    assert.equal(await page.getByRole('link', { name: 'Entertainex' }).getAttribute('href'), '/')
     const place = async () => page.evaluate(() => ['.login-brand', '.login-tabs', '.login-box h1', '.login-other'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().top)))
     const before = await place(); await page.getByRole('tab', { name: 'Sign up' }).click(); await page.getByLabel('Your name').waitFor(); await shot('signup')
     assert.deepEqual(await place(), before)
@@ -153,8 +153,9 @@ async function tracking() {
   })
   await step('dark mode can be switched from the top bar, and is remembered', async () => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme), toggle = page.locator('nav').getByRole('switch', { name: 'Dark mode' })
-    assert.equal(await theme(), 'light'); await toggle.click(); assert.equal(await theme(), 'dark'); await shot('home-dark')
-    await page.reload(); await toggle.waitFor(); assert.equal(await theme(), 'dark'); await toggle.click(); assert.equal(await theme(), 'light')
+    const turned = to => page.waitForFunction(to => document.documentElement.dataset.theme === to && !document.documentElement.dataset.turning, to)
+    assert.equal(await theme(), 'light'); await toggle.click(); await turned('dark'); await shot('home-dark')
+    await page.reload(); await toggle.waitFor(); assert.equal(await theme(), 'dark'); await toggle.click(); await turned('light')
   })
   await step('your own list comes before suggestions on Home', async () => {
     await page.getByRole('heading', { name: 'You might love' }).waitFor()
@@ -324,7 +325,7 @@ async function discovery() {
   await step('the front page presents the app and leads into it', async () => {
     const p = await context.newPage()
     p.on('pageerror', e => problems.push(`front page: ${e.message}`))
-    await p.goto(base); assert.equal(await p.title(), 'Next Watcher'); await p.getByRole('heading', { name: 'Never lose your place' }).waitFor()
+    await p.goto(base); assert.equal(await p.title(), 'Entertainex'); await p.getByRole('heading', { name: 'Never lose your place' }).waitFor()
     assert.equal(await p.getByRole('link', { name: 'Download for Android' }).getAttribute('href'), '/download')
     assert.equal(await p.getByRole('link', { name: '@starxmyth' }).getAttribute('href'), 'https://www.instagram.com/starxmyth/')
     assert.equal(await p.getByRole('link', { name: 'abhishekguptase' }).getAttribute('href'), 'https://github.com/abhishekguptase')
@@ -338,7 +339,7 @@ async function discovery() {
     await page.goto(`${base}calendar`); await page.locator('nav .links a[aria-current]', { hasText: 'Calendar' }).waitFor()
     await page.goto(`${base}#/library?type=anime`); await page.waitForURL(`${base}library?type=anime`); await page.locator('main a[href^="/title/"]').first().click()
     await page.waitForURL(/\/title\//); await page.reload(); await page.locator('.title-head h1').waitFor()
-    assert.ok(await page.locator('.brand img').evaluate(i => i.complete && i.naturalWidth > 0), 'the logo is missing')
+    assert.ok(await page.locator('.brand .logo-name').evaluate(i => i.getBoundingClientRect().width > 5), 'the logo is missing')
     await go('/home'); await page.evaluate(() => { location.hash = '#/history' }); await page.waitForURL(`${base}history`)
   })
   await step('recommendations', async () => { 

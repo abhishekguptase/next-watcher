@@ -30,6 +30,7 @@ export function saveSettings(patch: Partial<Settings>) {
   localStorage.setItem(KEY, JSON.stringify(current))
   applyTheme()
 }
+export const followsDevice = () => current.theme === 'system'
 const listen = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
 export const useSettings = () => useSyncExternalStore(listen, () => current)
 /** What is showing now, whichever way it was decided. */

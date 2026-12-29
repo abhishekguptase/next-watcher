@@ -3,8 +3,9 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Chips, PageHead, toast, useParts } from '../components/ui'
 import { FONTS, LOOKS, PALETTES, PLAIN } from '../lib/looks'
 import { saveSettings, useDark, useSettings, type Theme } from '../lib/settings'
+import { changeTheme } from '../lib/turn'
 
-export const ThemeChips = () => <Chips label="Theme" value={useSettings().theme} onChange={v => saveSettings({ theme: v as Theme })}
+export const ThemeChips = () => <Chips label="Theme" value={useSettings().theme} onChange={v => changeTheme(v as Theme, document.activeElement?.closest('button'))}
   options={[{ value: 'system', label: 'Match device' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
 
 /** One choice in a group: real radio buttons, so the arrow keys work. */

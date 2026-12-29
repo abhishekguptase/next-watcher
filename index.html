@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Next Watcher</title>
-    <meta name="description" content="Next Watcher keeps your place in movies, shows, anime, manga and manhwa, on the web and on Android." />
+    <title>Entertainex</title>
+    <meta name="description" content="Entertainex keeps your place in movies, shows, anime, manga and manhwa, on the web and on Android." />
     <meta name="theme-color" content="#212c48" />
-    <meta property="og:title" content="Next Watcher" />
+    <meta property="og:title" content="Entertainex" />
     <meta property="og:description" content="Everything you watch and read, on one shelf." />
     <meta property="og:image" content="https://nextwatcher.vercel.app/icon-512.png" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -32,7 +32,7 @@
       .low.low .skel { --tone: #dfe8f9; background: #f8f8f6 }
       .ready.ready .skel { opacity: 0; visibility: hidden }
       .skel i { position: absolute; border-radius: 12px; background: var(--tone); animation: skel 1.5s ease-in-out infinite alternate, skel-in .3s .12s backwards }
-      .skel .l { left: clamp(1.25rem, 4vw, 4rem); top: clamp(.875rem, 2.4vh, 1.5rem); width: 46px; height: 46px; margin-top: 5px } .skel .n { left: calc(clamp(1.25rem, 4vw, 4rem) + 58px); top: clamp(.875rem, 2.4vh, 1.5rem); width: 150px; height: 22px; margin-top: 17px }
+      .skel .n { left: calc(clamp(1.25rem, 4vw, 4rem) + 1.1rem); top: clamp(.875rem, 2.4vh, 1.5rem); width: 236px; height: 24px; margin-top: 17px }
       .skel .b { right: clamp(1.25rem, 4vw, 4rem); top: clamp(.875rem, 2.4vh, 1.5rem); width: 300px; height: 52px; margin-top: 2px }
       .skel .h, .skel .j { left: 50%; translate: -50% 0; top: calc(var(--up) + var(--fs) * .2); width: calc(var(--fs) * 10.4); height: calc(var(--fs) * .72) } .skel .j { top: calc(var(--up) + var(--fs) * 1.22); width: calc(var(--fs) * 3.4) }
       .skel .c { --s: 1; --x: 0; left: calc(50% + var(--cw) * var(--x)); bottom: 5.5vh; width: calc(var(--cw) * var(--s)); aspect-ratio: 2 / 3; translate: -50% 0; border-radius: 6% / 4%; animation-delay: var(--d, 0s), .12s }
@@ -41,7 +41,7 @@
       @keyframes skel { to { opacity: .5 } } @keyframes skel-in { from { opacity: 0 } }
       @media (max-width: 860px) {
         .js:not(.away) .skel { --fs: min(12.6vw, 8vh); --up: max(13vh, 5.6rem); --cw: min(62vw, (92vh - var(--up) - 3.2 * var(--fs)) / 1.5) }
-        .skel .n { width: 72px } .skel .b { width: 190px; height: 46px } .skel .h { width: calc(var(--fs) * 6.2); height: calc(var(--fs) * 1.7) } .skel .j { top: calc(var(--up) + var(--fs) * 2.2) } .skel .c { bottom: 4.5vh }
+        .skel .n { left: clamp(1.25rem, 4vw, 4rem); width: 146px; height: 18px } .skel .b { width: 190px; height: 46px } .skel .h { width: calc(var(--fs) * 6.2); height: calc(var(--fs) * 1.7) } .skel .j { top: calc(var(--up) + var(--fs) * 2.2) } .skel .c { bottom: 4.5vh }
         .low .skel .p0 { width: 90vw; bottom: 22vh }
       }
       @media (prefers-reduced-motion: reduce) { .skel, .skel i { animation: none !important; transition: none !important } }
@@ -49,11 +49,10 @@
     <link rel="stylesheet" href="/src/site/site.css" />
   </head>
   <body>
-    <div class="skel" aria-hidden="true"><i class="l"></i><i class="n"></i><i class="b"></i><i class="h"></i><i class="j"></i><i class="c p3"></i><i class="c p4"></i><i class="c p1"></i><i class="c p2"></i><i class="c p0"></i></div>
+    <div class="skel" aria-hidden="true"><i class="n"></i><i class="b"></i><i class="h"></i><i class="j"></i><i class="c p3"></i><i class="c p4"></i><i class="c p1"></i><i class="c p2"></i><i class="c p0"></i></div>
     <header class="top night">
-      <a class="logo" href="/" aria-label="Next Watcher">
-        <span class="mark" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i></span>
-        <span class="title"><span class="roll">Next</span> <b class="roll">Watcher</b><span class="bar"></span></span></a>
+      <a class="logo" href="/" aria-label="Entertainex">
+        <svg class="title" viewBox="0 -83 712 88" aria-hidden="true"><path style="--n:0" d="M11.1 -44.5L65.4 -44.5L65.4 -30.5L11.1 -30.5L11.1 -44.5ZM18.9 -68.5L23.9 -37.5L18.9 -6.5L11 -15.5L68.6 -15.5L68.6 0L0 0L5.8 -37.5L0 -75L68.1 -75L68.1 -59.5L11 -59.5L18.9 -68.5Z" /><path style="--n:1" d="M77.6 -37.6L74 -57L92.5 -57L96.2 -34.8L96.2 0L77.6 0L77.6 -37.6ZM117.5 -58.6L117.5 -58.6Q125.7 -58.6 131.4 -55.4Q137.2 -52.1 140.3 -46.1Q143.3 -40.1 143.3 -31.8L143.3 -31.8L143.3 0L124.7 0L124.7 -29Q124.7 -36.1 121.2 -39.8Q117.7 -43.4 111.2 -43.4L111.2 -43.4Q106.6 -43.4 103.3 -41.5Q99.9 -39.5 98.1 -36Q96.2 -32.4 96.2 -27.5L96.2 -27.5L90.3 -30.6Q91.4 -39.7 95.3 -45.9Q99.1 -52.1 104.8 -55.4Q110.6 -58.6 117.5 -58.6Z" /><path style="--n:2" d="M157.8 -43.2L146 -43.2L146 -51.3L157.8 -55.6L165.8 -72.2L176.4 -72.2L176.4 -57L201 -57L201 -43.2L176.4 -43.2L176.4 -24.4Q176.4 -18 179 -15.5Q181.6 -12.9 188.3 -12.9L188.3 -12.9Q192.6 -12.9 195.8 -13.7Q199.1 -14.4 202 -15.7L202 -15.7L202 -1.6Q199 -0.4 194.2 0.6Q189.3 1.6 184.1 1.6L184.1 1.6Q175 1.6 169.2 -1.3Q163.3 -4.2 160.6 -9.5Q157.8 -14.7 157.8 -21.8L157.8 -21.8L157.8 -43.2Z" /><path style="--n:3" d="M240.3 1.6L240.3 1.6Q230.1 1.6 222.1 -2.2Q214 -6 209.4 -12.8Q204.8 -19.6 204.8 -28.7L204.8 -28.7Q204.8 -37.6 209.2 -44.3Q213.6 -51 221.3 -54.8Q229.1 -58.6 238.9 -58.6L238.9 -58.6Q248.9 -58.6 256.1 -54.2Q263.3 -49.8 267.2 -41.8Q271.1 -33.8 271.1 -23L271.1 -23L219.7 -23L219.7 -34.7L260.9 -34.7L254.2 -30.5Q253.9 -35.2 251.9 -38.5Q250 -41.7 246.8 -43.5Q243.6 -45.2 239.2 -45.2L239.2 -45.2Q234.4 -45.2 230.9 -43.3Q227.4 -41.4 225.4 -38Q223.5 -34.6 223.5 -30.1L223.5 -30.1Q223.5 -24.4 226.1 -20.4Q228.6 -16.4 233.4 -14.3Q238.3 -12.2 245.3 -12.2L245.3 -12.2Q251.7 -12.2 258.1 -14Q264.5 -15.7 269.6 -18.9L269.6 -18.9L269.6 -6.8Q263.8 -2.8 256.4 -0.6Q248.9 1.6 240.3 1.6Z" /><path style="--n:4" d="M278.3 -38L274.7 -57L293.5 -57L296.9 -36.5L296.9 0L278.3 0L278.3 -38ZM324.1 -57.8L324.1 -57.8L324.1 -41.8Q321.4 -42.4 318.8 -42.7Q316.1 -43 313.9 -43L313.9 -43Q309.1 -43 305.3 -41.1Q301.4 -39.1 299.1 -34.9Q296.9 -30.7 296.9 -24L296.9 -24L293.2 -28.6Q293.9 -34.7 295.5 -40.1Q297.1 -45.5 299.9 -49.7Q302.7 -53.8 306.8 -56.2Q311 -58.6 316.9 -58.6L316.9 -58.6Q318.6 -58.6 320.5 -58.4Q322.4 -58.2 324.1 -57.8Z" /><path style="--n:5" d="M334.9 -43.2L323.1 -43.2L323.1 -51.3L334.9 -55.6L342.9 -72.2L353.5 -72.2L353.5 -57L378.1 -57L378.1 -43.2L353.5 -43.2L353.5 -24.4Q353.5 -18 356.1 -15.5Q358.7 -12.9 365.4 -12.9L365.4 -12.9Q369.7 -12.9 372.9 -13.7Q376.2 -14.4 379.1 -15.7L379.1 -15.7L379.1 -1.6Q376.1 -0.4 371.3 0.6Q366.4 1.6 361.2 1.6L361.2 1.6Q352.1 1.6 346.2 -1.3Q340.4 -4.2 337.6 -9.5Q334.9 -14.7 334.9 -21.8L334.9 -21.8L334.9 -43.2Z" /><path style="--n:6" d="M463.8 0H436.6A35.7 35.7 0 0 0 436.6 -57H463.8Z" /><path style="--n:7" d="M474.1 0L474.1 -57.8L483.3 -55.9L492.6 -57.8L492.6 0L474.1 0Z" /><path style="--n:8" d="M502.5 -37.6L498.9 -57L517.4 -57L521.1 -34.8L521.1 0L502.5 0L502.5 -37.6ZM542.4 -58.6L542.4 -58.6Q550.6 -58.6 556.4 -55.4Q562.1 -52.1 565.1 -46.1Q568.2 -40.1 568.2 -31.8L568.2 -31.8L568.2 0L549.6 0L549.6 -29Q549.6 -36.1 546.1 -39.8Q542.6 -43.4 536.1 -43.4L536.1 -43.4Q531.5 -43.4 528.2 -41.5Q524.8 -39.5 523 -36Q521.1 -32.4 521.1 -27.5L521.1 -27.5L515.2 -30.6Q516.3 -39.7 520.1 -45.9Q524 -52.1 529.7 -55.4Q535.5 -58.6 542.4 -58.6Z" /><path style="--n:9" d="M609.1 1.6L609.1 1.6Q598.9 1.6 590.9 -2.2Q582.8 -6 578.2 -12.8Q573.6 -19.6 573.6 -28.7L573.6 -28.7Q573.6 -37.6 578 -44.3Q582.4 -51 590.2 -54.8Q597.9 -58.6 607.7 -58.6L607.7 -58.6Q617.7 -58.6 624.9 -54.2Q632.1 -49.8 636 -41.8Q639.9 -33.8 639.9 -23L639.9 -23L588.5 -23L588.5 -34.7L629.7 -34.7L623 -30.5Q622.7 -35.2 620.8 -38.5Q618.8 -41.7 615.6 -43.5Q612.4 -45.2 608 -45.2L608 -45.2Q603.2 -45.2 599.7 -43.3Q596.2 -41.4 594.3 -38Q592.3 -34.6 592.3 -30.1L592.3 -30.1Q592.3 -24.4 594.9 -20.4Q597.4 -16.4 602.3 -14.3Q607.1 -12.2 614.1 -12.2L614.1 -12.2Q620.5 -12.2 626.9 -14Q633.3 -15.7 638.4 -18.9L638.4 -18.9L638.4 -6.8Q632.6 -2.8 625.2 -0.6Q617.7 1.6 609.1 1.6Z" /><path style="--n:10" d="M659.9 0L639.1 0L665.8 -32.1L665.8 -26L640.7 -57L661.4 -57L678.4 -36.4L672.5 -36.4L689.5 -57L709.8 -57L684 -25.7L683.1 -33.7L711.4 0L690.3 0L671.9 -22.1L678.1 -22.1L659.9 0Z" /><path class="dot" style="--n:7" d="M483.4 -63L483.4 -63Q478.5 -63 475.4 -65.5Q472.3 -68.1 472.3 -72.3L472.3 -72.3Q472.3 -76.6 475.4 -79.1Q478.5 -81.6 483.4 -81.6L483.4 -81.6Q488.4 -81.6 491.4 -79.1Q494.4 -76.6 494.4 -72.3L494.4 -72.3Q494.4 -68.1 491.4 -65.5Q488.4 -63 483.4 -63Z" /><g class="play" style="--n:6"><clipPath id="disc"><circle cx="415.1" cy="-28.5" r="32.5" /></clipPath><circle class="face" cx="415.1" cy="-28.5" r="32.5" /><g clip-path="url(#disc)"><path class="next" d="M406 -42.6V-14.4L431.5 -28.5Z" /></g></g></svg></a>
       <nav aria-label="Get the app">
         <a class="get" href="/download" aria-label="Download for Android"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="arrow" d="M12 3v12m0 0 5-5m-5 5-5-5" /><path d="M5 20.5h14" /></svg><span>Download<i> for Android</i></span></a>
         <a class="visit" href="/home" aria-label="Visit app"><span class="roll">Visit app</span></a>
@@ -61,7 +60,7 @@
     </header>
 
     <main>
-      <section class="stage" aria-label="Next Watcher">
+      <section class="stage" aria-label="Entertainex">
         <div class="scene">
           <h1><span class="sr">Never lose your place in movies, web series, TV shows, anime, manga and manhwa</span><span class="lead" aria-hidden="true"><span><i>Never lose</i></span> <span><i>your place in</i></span></span>
             <span class="words" aria-hidden="true"><i class="on">movies</i><i>web series</i><i>TV shows</i><i>anime</i><i>manga</i><i>manhwa</i></span></h1>
@@ -69,7 +68,7 @@
           <div class="pool" aria-hidden="true"></div>
           <div class="caption" data-cap="desktop"><h2>At your desk</h2><p>Your whole library at a glance, with your place kept in every title.</p></div>
           <div class="caption" data-cap="phone"><h2>In your pocket</h2><p>The same library in an app made for Android. Log in on both, and what you mark on one shows on the other.</p></div>
-          <figure class="window" data-window><img src="./src/site/img/desktop-library.webp" alt="The library in Next Watcher on a computer" width="1800" height="1125" /></figure>
+          <figure class="window" data-window><img src="./src/site/img/desktop-library.webp" alt="The library in Entertainex on a computer" width="1800" height="1125" /></figure>
           <figure class="phone" data-phone><img src="./src/site/img/phone-library.webp" alt="The same library in the Android app" width="720" height="1600" /></figure>
           <div class="cards" aria-hidden="true">
             <div class="card"><img src="./src/site/img/poster-low-tide.webp" alt="" draggable="false" /></div>
@@ -119,7 +118,7 @@
       <div class="drift" aria-hidden="true"><img src="./src/site/img/poster-halfway-hill.webp" alt="" width="480" height="720" loading="lazy" /><img src="./src/site/img/poster-ink-weather.webp" alt="" width="480" height="720" loading="lazy" /><img src="./src/site/img/poster-paper-harbour.webp" alt="" width="480" height="720" loading="lazy" /><img src="./src/site/img/poster-low-tide.webp" alt="" width="480" height="720" loading="lazy" /></div>
       <p>Created by</p>
       <strong><span class="sr">Abhishek Gupta</span><span class="name" aria-hidden="true"><span>Abhishek</span> <span>Gupta</span></span></strong>
-      <p class="about">The maker of Next Watcher, one home for everything you watch and read.</p>
+      <p class="about">The maker of Entertainex, one home for everything you watch and read.</p>
       <div class="links">
         <a class="insta" href="https://www.instagram.com/starxmyth/" target="_blank" rel="noopener noreferrer me" aria-label="@starxmyth on Instagram"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.2" cy="6.8" r=".6" /></svg><b>@starxmyth</b></span></a>
         <a class="github" href="https://github.com/abhishekguptase" target="_blank" rel="noopener noreferrer me" aria-label="abhishekguptase on GitHub"><span aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z" /></svg><b>abhishekguptase</b></span></a>
